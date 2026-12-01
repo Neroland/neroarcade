@@ -54,7 +54,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 
 ## Requirements
 
-- **Minecraft** 1.21.1, 1.21.4, 1.21.5, 1.21.8 (also 1.21.7), 1.21.10 (also 1.21.9), 1.21.11, 26.1.2, 26.2 or 26.3
+- **Minecraft** 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8 (also 1.21.7), 1.21.10 (also 1.21.9), 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2 or 26.3
   on **NeoForge**, **MinecraftForge** or **Fabric**.
 - **Neroland Core 1.24.0** or newer (below 2.0). Every loader manifest floors it at the compiled version.
 - **Minecraft 1.20.x** builds cover 1.20 through 1.20.6 on Fabric, 1.20 through 1.20.4 and

@@ -7,10 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0]
+
+### Added
+
+- Minecraft 1.21.3, 26.1 and 26.1.1 on Fabric, Forge and NeoForge.
+- Minecraft 1.20.2 and 1.20.3 on NeoForge (20.2.93 and 20.3.8-beta).
+
 ### Fixed
 
 - Build: a comment-only root `build.gradle.kts` is back so Dependabot's Gradle updates work again; Gradle never
   evaluates it.
+- Build: the Fabric 1.21.x cells compile the optional NeroEconomy bridge again. The Kotlin DSL conversion had moved
+  its dependency into the 26.x-only branch.
 
 ## [0.4.2]
 

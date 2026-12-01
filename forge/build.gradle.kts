@@ -27,6 +27,8 @@ fun rootFindProp(name: String): String? = rootProject.findProperty(name)?.toStri
 
 // MC version comes from the Stonecutter node (e.g. :forge:26.1.2), not a global property.
 val mc: String = stonecutter.current.version
+// A cell neroeconomy has no build for compiles against a neighbouring line (neroeconomy_mc_* in gradle.properties).
+val neroeconomyMc = (findProperty("neroeconomy_mc_forge_$mc") ?: findProperty("neroeconomy_mc_$mc") ?: mc).toString()
 val preComponents = stonecutter.eval(mc, "<1.20.5")
 if (preComponents) {
     apply(plugin = "net.minecraftforge.renamer")
@@ -150,7 +152,7 @@ dependencies {
 
     // NeroEconomy - OPTIONAL (see the compat block above). compileOnly: never bundled, never a hard requirement.
     if (economyOn) {
-        compileOnly("za.co.neroland.neroeconomy:neroeconomy-forge-$mc:$economyVersion")
+        compileOnly("za.co.neroland.neroeconomy:neroeconomy-forge-$neroeconomyMc:$economyVersion")
     }
 
     implementation("io.sentry:sentry:8.64.0")

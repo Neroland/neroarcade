@@ -85,7 +85,8 @@ Optional, each detected at start-up; NeroArcade is complete without them:
   `common/src/test/` (with the example cartridges and pinned hashes in `common/src/test/resources/cartridges/`)
 - `fabric/`, `forge/`, `neoforge/` — one branch per loader: entry points, network and platform implementations,
   manifest templates
-- `stonecutter.gradle` — the real root build script; `build.gradle` is intentionally inert
+- `stonecutter.gradle.kts` — the real root build script (Kotlin DSL, like `settings.gradle.kts` and each loader's
+  `build.gradle.kts`); there is no root build script
 - `tools/` — `merge_lang.py` and the `lang/` fragments, asset generators and checks, `ecj.prefs`, the logo script
 - `art/` — logo outputs and the store descriptions
 - `wiki/` — the player wiki; published to the GitHub wiki and bundled into the jar for the companion app

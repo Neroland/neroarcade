@@ -1,129 +1,27 @@
-import dev.kikugie.stonecutter.build.StonecutterBuildExtension
-import groovy.json.JsonOutput
-import net.fabricmc.loom.api.LoomGradleExtensionAPI
+import za.co.neroland.gradle.nerolandNode
 
-// fabric: Fabric Loom. De-obfuscated 26.x: NO `mappings` line. Shares the common
-// module's source directly (single copy -> no drift).
-
+// A Fabric node (:fabric:<mc>). Everything shared - Loom (loom-remap on obfuscated lines), common/ source, Maven
+// publishing, Neroland Core, Sentry, JEI/EMI, fabric.mod.json tokens, the wiki bundle, the access widener, runs,
+// ecjCheck - is za.co.neroland.fabric; this file holds what NeroArcade does differently.
 plugins {
-    // Two Loom flavours from the same plugin jar: `fabric-loom` for de-obfuscated 26.x (no mappings, no
-    // remap) and `fabric-loom-remap` for obfuscated 1.21.x (Mojang mappings + remapJar to intermediary).
-    // Neither is applied here; the node picks one below from its Minecraft version.
-    id("net.fabricmc.fabric-loom") apply false
-    id("net.fabricmc.fabric-loom-remap") apply false
-    id("eclipse")   // for eclipse.synchronizationTasks (VS Code / Buildship import hook)
-    id("maven-publish")
+    id("za.co.neroland.fabric")
 }
 
-val stonecutter = extensions.getByType<StonecutterBuildExtension>()
+val node = nerolandNode
+val mc = node.mc
 fun rootProp(name: String): String = rootProject.property(name).toString()
-// Groovy-truth lookup: a missing or empty property is null.
-fun prop(name: String): String? = findProperty(name)?.toString()?.takeIf { it.isNotEmpty() }
 fun rootFindProp(name: String): String? = rootProject.findProperty(name)?.toString()?.takeIf { it.isNotEmpty() }
 
-// MC version comes from the Stonecutter node (e.g. :fabric:26.1.2), not a global property.
-val mc: String = stonecutter.current.version
-// A cell neroeconomy has no build for compiles against a neighbouring line (neroeconomy_mc_* in gradle.properties).
-val neroeconomyMc = (findProperty("neroeconomy_mc_fabric_$mc") ?: findProperty("neroeconomy_mc_$mc") ?: mc).toString()
-val preComponents = stonecutter.eval(mc, "<1.20.5")
-// Minecraft before 26.1 ships obfuscated, so those cells need mappings and a remapped jar.
-val obfuscated = mc.startsWith("1.")
-apply(plugin = if (obfuscated) "net.fabricmc.fabric-loom-remap" else "net.fabricmc.fabric-loom")
-// Loom is applied above (not in the plugins block), so it has no generated accessors: reach it by type.
-val loom = extensions.getByType<LoomGradleExtensionAPI>()
-// Upper bound of this cell's Minecraft range: the next minor line (26.1.2 -> 26.2, 26.2 -> 26.3), same
-// expression as Neroland Core, so each cell's jar declares only its own MC line.
-val mcCeiling = prop("mc_ceiling_$mc") ?: mc.split('.').filter { it.isNotEmpty() }.let { "${it[0]}.${it[1].toInt() + 1}" }
-// Lowest Minecraft this jar accepts: the compiled version, or an older hotfix sibling (gradle.properties).
-// 1.21.x cells spell out their [floor, ceiling) range there (mc_floor_<v> / mc_ceiling_<v>).
-val mcFloor = prop("mc_floor_$mc") ?: mc
-val fabricApi = prop("fabric_api_version_$mc")
-val jeiVersion = prop("jei_version_$mc")
-val emiFile = prop("emi_file_fabric_$mc")
-val nerolandcoreVersion = findProperty("nerolandcore_version")
-
-// This node's projectDir is <loader>/versions/<v>; the authoritative loader source +
-// resources live in the BRANCH root (fabric/). Resolve branch-root paths via the parent.
-val branchDir = project.parent!!.projectDir
-
-// Distinct, descriptive jar name per cell (the node project is named after the MC version, so the
-// default jar would be "<mc>-<version>.jar" and COLLIDE with the neoforge cell of the same version).
-base { archivesName = "neroarcade-fabric-$mc" }
-
-// Publish this cell's jar as a Maven artifact so other Nero mods can declare NeroArcade a dependency:
-// `za.co.neroland.neroarcade:neroarcade-fabric-<mc>:<version>`. Mirrors Neroland Core's publishing setup.
-// `./gradlew publishToMavenLocal` installs all nine cells locally for dev. Dependency-free POM on purpose.
-publishing {
-    publications {
-        register<MavenPublication>("mod") {
-            groupId = rootProp("mod_group_id")
-            artifactId = "neroarcade-fabric-$mc"
-            version = rootProp("mod_version")
-            // 1.21.x consumers remap NeroArcade with modImplementation, so they need the intermediary jar.
-            artifact(tasks.named(if (obfuscated) "remapJar" else "jar"))
-        }
-    }
-    // Remote target so a fresh CI runner / clone (empty ~/.m2) can resolve NeroArcade — GitHub Packages
-    // Maven for the NeroArcade repo. `publishToMavenLocal` still works for local dev; `publish` (or
-    // publishModPublicationToGitHubPackagesRepository) pushes here. Auth: gradle props gpr.user/gpr.key,
-    // else env GITHUB_ACTOR/GITHUB_TOKEN (both present in GitHub Actions). Lazy getOrNull() means a
-    // build that doesn't touch this repo (e.g. a contributor with no token) won't fail at configuration.
-    // Privacy (POPIA/GDPR): publishes only build artifacts + version strings, no personal data.
-    repositories {
-        maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/Neroland/neroarcade")
-            credentials {
-                username = providers.gradleProperty("gpr.user").orElse(providers.environmentVariable("GITHUB_ACTOR")).orNull
-                password = providers.gradleProperty("gpr.key").orElse(providers.environmentVariable("GITHUB_TOKEN")).orNull
-            }
-        }
-    }
-}
-
-// Pull in the shared common source + resources.
-sourceSets.main.get().java.srcDir(rootProject.extra["commonJava"]!!)
-sourceSets.main.get().resources.srcDir(rootProject.extra["commonResources"]!!)
-
-// --- NeroEconomy (optional coin-op bridge) --------------------------------------------------------------------
-// compileOnly behind compat/economy: one bridge class imports it, found through META-INF/services after isModLoaded.
-// `neroeconomy_compat=false` (gradle.properties or -P) drops the dependency, excludes the bridge class and its services
-// line, and leaves the optional manifest entry out, so the mod builds with no NeroEconomy artifact at all.
-// Per-MC override neroeconomy_compat_<mc> wins (NeroEconomy has no 1.21.x builds yet, see gradle.properties).
+// NeroEconomy (optional coin-op bridge) - see neoforge/build.gradle.kts for the contract.
 val economyOn = (rootFindProp("neroeconomy_compat_$mc") ?: rootFindProp("neroeconomy_compat") ?: "true").trim() == "true"
 val economyVersion = rootProp("neroeconomy_version")
+val neroeconomyMc = (findProperty("neroeconomy_mc_fabric_$mc") ?: findProperty("neroeconomy_mc_$mc") ?: mc).toString()
 if (!economyOn) {
     sourceSets.main.get().java.exclude("za/co/neroland/neroarcade/compat/economy/bridge/NeroEconomyCoinOp.java")
     sourceSets.main.get().resources.exclude("META-INF/services/za.co.neroland.neroarcade.compat.economy.CoinOpSeam")
 }
 
 dependencies {
-    "minecraft"("com.mojang:minecraft:$mc")
-    if (obfuscated) {
-        // Obfuscated 1.21.x: Mojang's official names, remapped to intermediary on jar. Mod dependencies
-        // (loader, Fabric API, Core) go through modImplementation so Loom remaps them.
-        "mappings"(loom.officialMojangMappings())
-        "modImplementation"("net.fabricmc:fabric-loader:${rootProp("fabric_loader_version")}")
-        if (fabricApi != null) {
-            "modImplementation"("net.fabricmc.fabric-api:fabric-api:$fabricApi")
-        }
-        "modImplementation"("za.co.neroland.nerolandcore:nerolandcore-fabric-$mc:$nerolandcoreVersion")
-    } else {
-    // NOTE: no `mappings` — de-obfuscated 26.x needs none (Fabric Loom 1.17+).
-    implementation("net.fabricmc:fabric-loader:${rootProp("fabric_loader_version")}")
-    if (fabricApi != null) {
-        implementation("net.fabricmc.fabric-api:fabric-api:$fabricApi")
-    }
-
-    // Neroland Core — REQUIRED shared foundation (config schema). Plain `implementation` (NOT
-    // `include`) — this de-obf 26.x Loom setup omits `mappings`, so there is no intermediary→named
-    // remap and `modImplementation` isn't available. Core ships as its own mod and loads BEFORE
-    // NeroArcade (see fabric.mod.json depends).
-    implementation("za.co.neroland.nerolandcore:nerolandcore-fabric-$mc:$nerolandcoreVersion")
-
-    }
-
-    // NeroEconomy - OPTIONAL (see the compat block above). compileOnly: never bundled, never a hard requirement.
     if (economyOn) {
         compileOnly("za.co.neroland.neroeconomy:neroeconomy-fabric-$neroeconomyMc:$economyVersion")
         // Dev clients load NeroEconomy only with -PwithNeroEconomy; the default run proves it stays optional.
@@ -131,180 +29,7 @@ dependencies {
             runtimeOnly("za.co.neroland.neroeconomy:neroeconomy-fabric-$neroeconomyMc:$economyVersion")
         }
     }
-
-    // Sentry SDK (telemetry/NeroArcadeTelemetry): compile against it + embed it as a jar-in-jar so the
-    // shipped Fabric jar carries it. Counterpart to the NeoForge JarJar bundling.
-    implementation("io.sentry:sentry:8.64.0")
-    "include"("io.sentry:sentry:8.64.0")
-
-    // JEI (optional recipe-viewer compat). The shared compat/jei plugin lives in `common` and uses ONLY
-    // the loader-agnostic JEI common API; on Fabric it compiles against the common + fabric APIs and loads
-    // against the Fabric JEI mod at dev runtime. JEI is a soft dependency (compile-time API only; the mod
-    // is runtime-only). Same per-MC version as NeoForge (jei_version_<mc>, BlameJared maven from the root).
-    if (jeiVersion != null) {
-        compileOnly("mezz.jei:jei-$mc-common-api:$jeiVersion")
-        compileOnly("mezz.jei:jei-$mc-fabric-api:$jeiVersion")
-        runtimeOnly("mezz.jei:jei-$mc-fabric:$jeiVersion")
-    }
-
-    // EMI (optional recipe-viewer compat). EMI ships one jar per loader with its API inside, so compile
-    // against the whole jar; it is never published as a dependency. The dev client loads it only with
-    // -PwithEmi, so default runs keep the plain JEI setup.
-    if (emiFile != null) {
-        compileOnly("curse.maven:emi-unofficial-port-unstable-1544558:$emiFile")
-        if (project.hasProperty("withEmi")) {
-            runtimeOnly("curse.maven:emi-unofficial-port-unstable-1544558:$emiFile")
-        }
-    }
 }
 
-// Expand fabric.mod.json from src/main/templates into a generated resources dir.
-// The template is NOT under src/main/resources, so the IDE never copies a RAW
-// (token-laden) fabric.mod.json into bin/main. eclipse.synchronizationTasks runs
-// this on VS Code/Buildship import, so bin/main gets the EXPANDED manifest and
-// Run & Debug works — while values stay dynamic (sourced from gradle.properties).
-val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
-    val props = mapOf(
-        "java_version" to project.extra["javaRelease"],
-        "mod_id" to rootProp("mod_id"),
-        "mod_version" to rootProp("mod_version"),
-        "mod_name" to rootProp("mod_name"),
-        "mod_authors" to rootProp("mod_authors"),
-        "mod_license" to rootProp("mod_license"),
-        "fabric_loader_version" to rootProp("fabric_loader_version"),
-        "minecraft_version" to mcFloor,
-        "minecraft_version_ceiling" to mcCeiling,
-        "nerolandcore_version" to nerolandcoreVersion,
-        // The optional NeroEconomy suggestion (floor = the compiled version), or "" when neroeconomy_compat=false.
-        "neroeconomy_suggest" to (if (economyOn) ",\n  \"suggests\": {\n    \"neroeconomy\": \">=$economyVersion\"\n  }" else ""),
-    )
-    inputs.properties(props)
-    expand(props)
-    from("$branchDir/src/main/templates")
-    into(layout.buildDirectory.dir("generated/sources/modMetadata"))
-}
-sourceSets.main.get().resources.srcDir(generateModMetadata)
-
-// Bundle the public wiki/*.md pages (plus a generated index.json) under assets/neroarcade/wiki so the
-// NeroLink module's wiki section can serve them (WIKI CONTRACT v1).
-val generateWikiResources = tasks.register<Copy>("generateWikiResources") {
-    val wikiSrcDir = file("${rootProject.projectDir}/wiki")
-    from(wikiSrcDir) {
-        include("*.md")
-        into("assets/neroarcade/wiki")
-    }
-    into(layout.buildDirectory.dir("generated/sources/wiki"))
-    doLast {
-        val outDir = layout.buildDirectory.dir("generated/sources/wiki/assets/neroarcade/wiki").get().asFile
-        outDir.mkdirs()
-        val entries = mutableListOf<Pair<String, String>>()
-        wikiSrcDir.listFiles()?.filter { it.isFile && it.name.endsWith(".md") }?.sortedBy { it.name }?.forEach { f ->
-            val slug = f.name.substring(0, f.name.length - 3)
-            var title = slug.replace('-', ' ')
-            for (line in f.readLines(Charsets.UTF_8)) {
-                val t = line.trim()
-                if (t.startsWith("# ")) { title = t.substring(2).trim(); break }
-                if (t.isNotEmpty()) break
-            }
-            entries += slug to title
-        }
-        val sb = StringBuilder("{\n  \"pages\": [\n")
-        entries.forEachIndexed { i, e ->
-            sb.append("    {\"slug\": ").append(JsonOutput.toJson(e.first))
-              .append(", \"title\": ").append(JsonOutput.toJson(e.second)).append("}")
-              .append(if (i < entries.size - 1) "," else "").append("\n")
-        }
-        sb.append("  ]\n}\n")
-        File(outDir, "index.json").writeText(sb.toString(), Charsets.UTF_8)
-    }
-}
-sourceSets.main.get().resources.srcDir(generateWikiResources)
-eclipse.synchronizationTasks(generateWikiResources)
-eclipse.synchronizationTasks(generateModMetadata)
-
-// The access widener's namespace differs by era: 26.x is `official` (de-obfuscated), 1.21.x is `named`
-// (Mojang mappings, remapped to intermediary in remapJar). Each 1.21.x line has its own file under
-// src/main/accesswidener/, swapped into the jar under the name fabric.mod.json declares.
-val awFile = if (obfuscated) file("$branchDir/src/main/accesswidener/${if (preComponents || mc in listOf("1.20.5", "1.20.6")) "1.21.1" else mc}.accesswidener")
-        else file("$branchDir/src/main/resources/neroarcade.accesswidener")
-if (obfuscated) {
-    tasks.named<ProcessResources>("processResources") {
-        exclude("neroarcade.accesswidener")
-        from(awFile) { rename { "neroarcade.accesswidener" } }
-    }
-}
-
-loom.apply {
-    accessWidenerPath.set(awFile)
-
-    runs {
-        maybeCreate("client").apply {
-            client()
-            // Do NOT let Loom write Eclipse *.launch files — they embed absolute machine
-            // paths. The committed .vscode/launch.json (relative ${workspaceFolder}) is the
-            // single source of truth for run/debug.
-            ideConfigGenerated(false)
-            runDir("runs/client")
-        }
-        maybeCreate("server").apply {
-            server()
-            ideConfigGenerated(false)
-            runDir("runs/server")
-        }
-    }
-}
-
-// Loom creates each run's `runDir` lazily on first launch, but VS Code opens the
-// debug terminal in that cwd BEFORE the program starts — so a never-yet-run config
-// fails with "Starting directory (cwd) ... does not exist". Pre-create the dirs so
-// the cwd always exists. Wired into (a) the Fabric preLaunchTask `configureLaunch`
-// (runs before each launch) and (b) eclipse.synchronizationTasks (fresh IDE import).
-val createFabricRunDirs = tasks.register("createFabricRunDirs") {
-    description = "Pre-create Loom run directories so the IDE debug-terminal cwd exists before first launch."
-    doLast {
-        file("runs/client").mkdirs()
-        file("runs/server").mkdirs()
-    }
-}
-eclipse.synchronizationTasks(createFabricRunDirs)
-tasks.matching { it.name == "configureLaunch" }.configureEach { dependsOn(createFabricRunDirs) }
-
-// ecjCheck: run the Eclipse compiler over common + fabric main sources, with the same prefs as VS Code.
-val ecj by configurations.creating
-dependencies {
-    ecj("org.eclipse.jdt:ecj:+")
-}
-tasks.register<JavaExec>("ecjCheck") {
-    group = "verification"
-    description = "Run the Eclipse (IDE) analyzer over common + fabric main sources and report its diagnostics."
-    notCompatibleWithConfigurationCache("assembles the analysis classpath at execution time")
-    dependsOn(tasks.named("compileJava"))
-    classpath = ecj
-    mainClass = "org.eclipse.jdt.internal.compiler.batch.Main"
-    val exec = this
-    doFirst {
-        val main = sourceSets.main.get()
-        val analysisCp = (main.compileClasspath.files + main.output.files)
-                .filter { it.exists() }
-                .joinToString(File.pathSeparator)
-        // The source FILES, not the source dirs, so any source excludes apply here exactly as in
-        // compileJava. Passed through an @argfile (forward slashes) to keep the Windows command line short.
-        val ecjSources = project.layout.buildDirectory.file("tmp/ecjCheck/sources.txt").get().asFile
-        ecjSources.parentFile.mkdirs()
-        ecjSources.writeText(main.java.files.joinToString("\n") { it.absolutePath.replace('\\', '/') } + "\n")
-        val srcDirs = listOf("@" + ecjSources.absolutePath.replace('\\', '/'))
-        exec.args = listOf(
-                "--release", "${project.extra["javaRelease"]}",
-                "-proc:none",
-                "-d", "none",
-                "-properties", rootProject.file("tools/ecj.prefs").absolutePath,
-                // No '-warn:' override — tools/ecj.prefs is the single source of truth for severities.
-                // A CLI -warn:+token forces a category ON regardless of the prefs `ignore`, so the
-                // framework-interop nullness categories would re-appear. nullanalysis=enabled in the
-                // prefs already turns annotation-based analysis on for the genuine categories.
-                "-annotationpath", "CLASSPATH",
-                "-classpath", analysisCp,
-        ) + srcDirs
-    }
-}
-
+// The optional NeroEconomy suggestion (floor = the compiled version), or "" when neroeconomy_compat=false.
+node.tokens["neroeconomy_suggest"] = if (economyOn) ",\n  \"suggests\": {\n    \"neroeconomy\": \">=$economyVersion\"\n  }" else ""

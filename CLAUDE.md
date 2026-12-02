@@ -95,6 +95,11 @@ Stonecutter produces 27 cells (three loaders x nine Minecraft lines: 1.21.1, 1.2
 ./gradlew :fabric:26.2:ecjCheck
 ```
 
+The scripts apply the `za.co.neroland.*` convention plugins from
+[neroland-gradle](https://github.com/Neroland/neroland-gradle) (`settings`, `controller`, `neoforge`, `forge`, `fabric`)
+and hold only what this mod does differently, through the `neroland { }` extension. Change shared build behaviour in
+neroland-gradle, not here; plugin and loader-tool versions are pinned there.
+
 Both economy configurations must be green: the default (`neroeconomy_compat=true`, compiles the coin-op bridge
 against NeroEconomy `neroeconomy_version`) and `-Pneroeconomy_compat=false` (no NeroEconomy artifact; the bridge, its
 services line and the optional manifest entry are left out). Dev runs load NeroEconomy only with `-PwithNeroEconomy`.

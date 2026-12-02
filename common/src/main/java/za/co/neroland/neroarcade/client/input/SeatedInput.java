@@ -44,9 +44,16 @@ public final class SeatedInput extends Input {
         this.keyPresses = Input.EMPTY;
         this.moveVector = Vec2.ZERO;
     }
-    //?} else if >=1.21.2 {
+    //?} else if >=1.21.4 {
     /*@Override
     public void tick() {
+        this.keyPresses = Input.EMPTY;
+        this.leftImpulse = 0f;
+        this.forwardImpulse = 0f;
+    }
+    *///?} else if >=1.21.2 {
+    /*@Override
+    public void tick(boolean slowDown, float sneakSpeedModifier) {
         this.keyPresses = Input.EMPTY;
         this.leftImpulse = 0f;
         this.forwardImpulse = 0f;

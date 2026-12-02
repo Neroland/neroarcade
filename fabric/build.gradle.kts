@@ -23,6 +23,8 @@ fun rootFindProp(name: String): String? = rootProject.findProperty(name)?.toStri
 
 // MC version comes from the Stonecutter node (e.g. :fabric:26.1.2), not a global property.
 val mc: String = stonecutter.current.version
+// A cell neroeconomy has no build for compiles against a neighbouring line (neroeconomy_mc_* in gradle.properties).
+val neroeconomyMc = (findProperty("neroeconomy_mc_fabric_$mc") ?: findProperty("neroeconomy_mc_$mc") ?: mc).toString()
 val preComponents = stonecutter.eval(mc, "<1.20.5")
 // Minecraft before 26.1 ships obfuscated, so those cells need mappings and a remapped jar.
 val obfuscated = mc.startsWith("1.")
@@ -119,14 +121,15 @@ dependencies {
     // NeroArcade (see fabric.mod.json depends).
     implementation("za.co.neroland.nerolandcore:nerolandcore-fabric-$mc:$nerolandcoreVersion")
 
+    }
+
     // NeroEconomy - OPTIONAL (see the compat block above). compileOnly: never bundled, never a hard requirement.
     if (economyOn) {
-        compileOnly("za.co.neroland.neroeconomy:neroeconomy-fabric-$mc:$economyVersion")
+        compileOnly("za.co.neroland.neroeconomy:neroeconomy-fabric-$neroeconomyMc:$economyVersion")
         // Dev clients load NeroEconomy only with -PwithNeroEconomy; the default run proves it stays optional.
         if (project.hasProperty("withNeroEconomy")) {
-            runtimeOnly("za.co.neroland.neroeconomy:neroeconomy-fabric-$mc:$economyVersion")
+            runtimeOnly("za.co.neroland.neroeconomy:neroeconomy-fabric-$neroeconomyMc:$economyVersion")
         }
-    }
     }
 
     // Sentry SDK (telemetry/NeroArcadeTelemetry): compile against it + embed it as a jar-in-jar so the

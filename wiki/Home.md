@@ -4,7 +4,7 @@ Player- and server-owner documentation for **NeroArcade**, part of the Neroland 
 **Neroland Core**.
 
 Fabric supports Minecraft 1.20 through 1.20.6. Forge supports 1.20 through 1.20.4 and 1.20.6.
-NeoForge supports 1.20.4 through 1.20.6. Legacy NeoForge 1.20.1 uses the Forge jar. Use Neroland
+NeoForge supports 1.20.2 through 1.20.6. Legacy NeoForge 1.20.1 uses the Forge jar. Use Neroland
 Core 1.24.0 or newer (below 2.0), Java 17 through 1.20.4, and Java 21 for 1.20.5 and 1.20.6.
 
 NeroArcade lets you make mini games inside Minecraft and play them with friends. A game is built from **module

@@ -21,6 +21,8 @@ fun rootFindProp(name: String): String? = rootProject.findProperty(name)?.toStri
 
 // MC version comes from the Stonecutter node (e.g. :neoforge:26.1.2), not a global property.
 val mc: String = stonecutter.current.version
+// A cell neroeconomy has no build for compiles against a neighbouring line (neroeconomy_mc_* in gradle.properties).
+val neroeconomyMc = (findProperty("neroeconomy_mc_neoforge_$mc") ?: findProperty("neroeconomy_mc_$mc") ?: mc).toString()
 // Upper bound of this cell's Minecraft range: the next minor line (26.1.2 -> 26.2, 26.2 -> 26.3), same
 // expression as Neroland Core. Without it a jar built for one line loads on the next and fails on a changed
 // signature at runtime instead of a clean loader message.
@@ -117,10 +119,10 @@ dependencies {
 
     // NeroEconomy - OPTIONAL (see the compat block above). compileOnly: never bundled, never a hard requirement.
     if (economyOn) {
-        compileOnly("za.co.neroland.neroeconomy:neroeconomy-neoforge-$mc:$economyVersion")
+        compileOnly("za.co.neroland.neroeconomy:neroeconomy-neoforge-$neroeconomyMc:$economyVersion")
         // Dev clients load NeroEconomy only with -PwithNeroEconomy; the default run proves it stays optional.
         if (project.hasProperty("withNeroEconomy")) {
-            runtimeOnly("za.co.neroland.neroeconomy:neroeconomy-neoforge-$mc:$economyVersion")
+            runtimeOnly("za.co.neroland.neroeconomy:neroeconomy-neoforge-$neroeconomyMc:$economyVersion")
         }
     }
 
@@ -176,11 +178,21 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
             name = "mods.toml"
             filter { line: String -> line.replace("type = \"required\"", "mandatory = true")
                                  .replace("type = \"optional\"", "mandatory = false") }
+            // NeoForge before 20.4 has no [[mixins]] table: the config is declared in the jar manifest instead.
+            if (stonecutter.eval(mc, "<1.20.4")) {
+                filter { line: String -> if (line == "[[mixins]]" || line == "config = \"neroarcade-common.mixins.json\"") "" else line }
+            }
         }
     }
     into(layout.buildDirectory.dir("generated/sources/modMetadata"))
 }
 sourceSets.main.get().resources.srcDir(generateModMetadata)
+
+if (stonecutter.eval(mc, "<1.20.4")) {
+    tasks.named<Jar>("jar") {
+        manifest.attributes(mapOf("MixinConfigs" to "neroarcade-common.mixins.json"))
+    }
+}
 
 // Bundle the public wiki/*.md pages (plus a generated index.json) under assets/neroarcade/wiki so the
 // NeroLink module's wiki section can serve them (WIKI CONTRACT v1).
@@ -217,9 +229,9 @@ val generateWikiResources = tasks.register<Copy>("generateWikiResources") {
 }
 sourceSets.main.get().resources.srcDir(generateWikiResources)
 
-// NeoForge 20.5's POM predates the ModDevGradle variants. The original userdev jar supplies the
-// game patches and the original POM supplies dependencies for the compile and test classpaths.
-if (mc == "1.20.5") {
+// These NeoForge POMs (20.2, 20.3, 20.5) predate the ModDevGradle variants. The original userdev jar supplies
+// the game patches and the original POM supplies dependencies for the compile and test classpaths.
+if (mc in listOf("1.20.2", "1.20.3", "1.20.5")) {
     dependencies.components.withModule("net.neoforged:neoforge") {
         val details = this
         if (details.id.version == neoVersion) {

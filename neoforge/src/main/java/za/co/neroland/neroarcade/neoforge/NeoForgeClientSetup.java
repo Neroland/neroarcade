@@ -14,7 +14,9 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.event.TickEvent;
 *///?}
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+//? if >=1.20.4 {
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+//?}
 import net.neoforged.neoforge.common.NeoForge;
 
 import za.co.neroland.neroarcade.NeroArcadeCommon;
@@ -46,11 +48,20 @@ public final class NeoForgeClientSetup {
 
     public static void init(IEventBus modEventBus, ModContainer modContainer) {
         ArcadeClient.init();
+        //? if >=1.20.4 {
         modEventBus.addListener((RegisterMenuScreensEvent event) -> {
             event.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             event.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
             event.register(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
         });
+        //?} else {
+        /*// NeoForge 20.2 / 20.3 have no RegisterMenuScreensEvent: screens go through vanilla MenuScreens in client setup.
+        modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() -> {
+            net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+        }));
+        *///?}
         modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_CABINET.get(), ctx -> new ArcadeCabinetRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.MARQUEE_SCREEN.get(), ctx -> new MarqueeScreenRenderer());

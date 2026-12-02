@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-02
+
+### Changed
+
+- Build: the Gradle scripts now apply the shared Neroland convention plugins (`za.co.neroland.*`, neroland-gradle
+  0.1.0) and keep only what NeroArcade does differently. The jars' contents are unchanged apart from the fixes
+  below.
+
+### Fixed
+
+- Forge: the bundled Sentry is now the same version NeroArcade compiles against (8.64.0, was 8.45.0).
+- Forge 1.20-1.20.4: the jar names its mixin config in the manifest and the config names its refmap, as on the
+  other Neroland mods (the config declares no mixins yet).
+
 ## [0.5.0]
 
 ### Added

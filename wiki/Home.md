@@ -33,6 +33,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - [Multiplayer and the Link Bus](Multiplayer-and-the-Link-Bus.md) — linked cabinets, versus, co-op, turns
 - [Leaderboards](Leaderboards.md) — top tens, personal bests, and who is named
 - [Gallery](Gallery.md) — the showcase hall and the screenshot tool
+- [Colony Arcade Hall](Colony-Arcade-Hall.md) — the Arcade Hall a NeroColonies colony can build, and its morale bonus
 
 ### Reference
 

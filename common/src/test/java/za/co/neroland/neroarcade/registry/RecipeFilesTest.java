@@ -79,6 +79,9 @@ class RecipeFilesTest {
             if (where.contains("/arcade_replays/") || where.contains("/advancement/recipes/")) {
                 continue; // cartridges (ShippedReplaysTest) and recipe unlocks (HighlightAndUnlockTest)
             }
+            if (where.contains("/nerocolonies/")) {
+                continue; // block states and blueprint ids, checked by colony.ColonyBlueprintsTest
+            }
             JsonElement json = JsonParser.parseString(TestFiles.read(file));
             walk(json, null, file.getFileName().toString(), problems);
         }

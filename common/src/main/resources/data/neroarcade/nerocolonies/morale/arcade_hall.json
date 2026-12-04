@@ -1,0 +1,7 @@
+{
+  "buildings": [
+    {"building": "neroarcade:arcade_hall_1", "bonus": 2},
+    {"building": "neroarcade:arcade_hall_2", "bonus": 3},
+    {"building": "neroarcade:arcade_hall_3", "bonus": 4}
+  ]
+}

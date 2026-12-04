@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Create compatibility (data only): the Arcade Cabinet, Link Bus, Link Cable, Marquee Screen and Game Bench are in
+  Create's `create:non_movable` block tag (`data/create/tags/block/non_movable.json`), so a Create contraption cannot
+  move a block whose seat or bus membership is recorded by position. No dependency on Create; the tag is only read
+  when Create is installed (Create for Minecraft 1.20.1 on Forge and Fabric, 1.21.1 on NeoForge). See the wiki page
+  Create Compatibility.
+
+### Changed
+
+- Dependencies: Neroland Core 1.26.4; optional NeroEconomy 0.9.2 (coin-op bridge); NeoForge, Forge 26.3 and Fabric
+  API patch updates on their Minecraft lines.
+
 ## [0.6.0] - 2026-12-04
 
 ### Added

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "neroarcade:arcade_cabinet",
+    "neroarcade:link_bus",
+    "neroarcade:link_cable",
+    "neroarcade:marquee_screen",
+    "neroarcade:game_bench"
+  ]
+}

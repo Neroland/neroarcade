@@ -1,6 +1,6 @@
 # Create Compatibility
 
-Since 0.7.0, NeroArcade ships optional data for [Create](https://github.com/Creators-of-Create/Create): a block tag
+NeroArcade ships optional data for [Create](https://github.com/Creators-of-Create/Create): a block tag
 that tells Create's contraptions (mechanical pistons, bearings, gantries, rope pulleys, carts and the like) which
 NeroArcade blocks they must leave where they are.
 

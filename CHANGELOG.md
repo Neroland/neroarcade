@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-07
+
 ### Added
 
 - Create compatibility (data only): the Arcade Cabinet, Link Bus, Link Cable, Marquee Screen and Game Bench are in
@@ -17,8 +19,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Dependencies: Neroland Core 1.26.4; optional NeroEconomy 0.9.2 (coin-op bridge); NeoForge, Forge 26.3 and Fabric
-  API patch updates on their Minecraft lines.
+- Dependencies: Neroland Core 1.29.0; optional NeroEconomy 0.11.0 (coin-op bridge); JEI 29.54.0.123 (26.1.2) and
+  31.25.0.136 (26.3); the Neroland build conventions 0.2.1; NeoForge, Forge 26.3 and Fabric API patch updates on
+  their Minecraft lines.
+
+### Fixed
+
+- Crash reporting could crash the game: when another mod logged an error whose exception chain loops back on
+  itself, the log listener followed the loop until the stack overflowed and the log call threw. It now walks each
+  chain once, stops after 64 exceptions, and never lets its own failure reach the code that was logging.
+- The check that skips other mods' mixin failures stops after 32 causes, so a looping cause chain cannot hang it.
 
 ## [0.6.0] - 2026-12-04
 

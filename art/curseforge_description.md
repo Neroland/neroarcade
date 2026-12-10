@@ -1,6 +1,6 @@
-[![NeroLink App — Beta](https://img.shields.io/badge/NeroLink_App-Now_in_Beta-60d4e8?style=for-the-badge)](https://nerolandmc.net/nerolink/#beta) [![Explore the Neroland ecosystem](https://img.shields.io/badge/Explore-The_Neroland_Ecosystem-1a5a6c?style=for-the-badge)](https://nerolandmc.net/ecosystem/)
+[![NeroLink App](https://img.shields.io/badge/NeroLink_App-Available_Now-60d4e8?style=for-the-badge)](https://nerolandmc.net/nerolink/) [![Explore the Neroland ecosystem](https://img.shields.io/badge/Explore-The_Neroland_Ecosystem-1a5a6c?style=for-the-badge)](https://nerolandmc.net/ecosystem/)
 
-> 📱 **NeroLink App Beta — your Neroland world on your phone.** Check energy, alerts and machines live, claim quest rewards and search your storage without logging in. **[Join the beta at nerolandmc.net →](https://nerolandmc.net/nerolink/#beta)**
+> 📱 **The NeroLink App — your Neroland world on your phone.** Check energy, alerts and machines live, claim quest rewards and search your storage without logging in. **[Get the app at nerolandmc.net →](https://nerolandmc.net/nerolink/)**
 >
 > 🌌 **Explore the Neroland ecosystem.** See how NeroArcade fits together with the rest of the Nero mods — every mod, wiki and changelog in one place. **[View the ecosystem at nerolandmc.net →](https://nerolandmc.net/ecosystem/)** · [NeroArcade on the website](https://nerolandmc.net/mods/neroarcade/)
 
@@ -13,8 +13,6 @@
 NeroArcade is the **mini-game construction kit** of the Neroland ecosystem. A game is ten **module chips** — the board, what you steer, how you win, what threatens you, what you collect, the controls, the speed, one twist, how many play, and the look. Slot them into a **Game Bench**, test-play, save to a **Cartridge**, and slide it into an **Arcade Cabinet**. Swap one chip and you have a different game. Cartridges hold a game, not a program, so they are safe to copy, publish, download and remix — and cabinets joined by a **Link Bus** play versus and co-op on one shared match.
 
 Built on **Neroland Core**, so it shares the ecosystem's config framework, materials, progression milestones and the one data-erasure hook every Nero mod answers to.
-
-*(In development — first release 0.1.0-beta.1.)*
 
 ---
 

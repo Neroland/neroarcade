@@ -9,13 +9,17 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 /*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 *///?}
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+//? if <26.4 {
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+//?}
 //? if >=1.21.6 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 //?} else {
 /*import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 *///?}
+//? if <26.4 {
 import net.minecraft.client.gui.screens.MenuScreens;
+//?}
 import net.minecraft.resources.Identifier;
 
 import za.co.neroland.neroarcade.NeroArcadeCommon;
@@ -47,6 +51,17 @@ public final class NeroArcadeFabricClient implements ClientModInitializer {
         // Clientbound receivers (client-only API; the main entry point already registered the types).
         FabricArcadeNetwork.registerClient();
         ArcadeClient.init();
+        //? if >=26.4 {
+        /*// 26.4 keeps menu screens and block entity renderers in client registries, open until mod init ends.
+        menuScreen(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
+        menuScreen(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
+        menuScreen(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+        blockEntityRenderer(ModBlockEntities.ARCADE_CABINET.get(), ctx -> new ArcadeCabinetRenderer());
+        blockEntityRenderer(ModBlockEntities.MARQUEE_SCREEN.get(), ctx -> new MarqueeScreenRenderer());
+        blockEntityRenderer(ModBlockEntities.GAME_BENCH.get(), ctx -> new GameBenchRenderer());
+        blockEntityRenderer(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
+        blockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
+        *///?} else {
         MenuScreens.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
         MenuScreens.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
         MenuScreens.register(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
@@ -55,12 +70,17 @@ public final class NeroArcadeFabricClient implements ClientModInitializer {
         BlockEntityRendererRegistry.register(ModBlockEntities.GAME_BENCH.get(), ctx -> new GameBenchRenderer());
         BlockEntityRendererRegistry.register(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
         BlockEntityRendererRegistry.register(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
+        //?}
         // the client-only /nsarcgallery capture and /nsarcber
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 GalleryCapture.registerClientCommands(dispatcher));
         //? if >=1.21.6 {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "arcade_hud"),
+                //? if >=26.4 {
+                /*graphics -> ArcadeHud.render(graphics));
+                *///?} else {
                 (graphics, delta) -> ArcadeHud.render(graphics));
+                //?}
         //?} else {
         /*HudRenderCallback.EVENT.register((graphics, delta) -> ArcadeHud.render(graphics));
         *///?}
@@ -82,4 +102,23 @@ public final class NeroArcadeFabricClient implements ClientModInitializer {
         // A new session starts from a clean client mirror.
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ArcadeNetwork.clearClientCaches());
     }
+    //? if >=26.4 {
+
+    /*private static <M extends net.minecraft.world.inventory.AbstractContainerMenu,
+            U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<M>>
+            void menuScreen(net.minecraft.world.inventory.MenuType<M> type,
+                    net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<M, U> constructor) {
+        net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.MENU_SCREEN,
+                net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type), constructor);
+    }
+
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity,
+            S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState>
+            void blockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType<? extends T> type,
+                    net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
+        net.minecraft.core.Registry.register(
+                net.minecraft.client.core.registries.BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
+    }
+    *///?}
 }

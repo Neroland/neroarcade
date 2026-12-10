@@ -3,7 +3,9 @@ package za.co.neroland.neroarcade.forge;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+//? if <26.4 {
 import net.minecraftforge.client.event.EntityRenderersEvent;
+//?}
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -42,7 +44,23 @@ public final class ForgeClientSetup {
     /** Forge 26.x: each event class owns a static {@code BUS}; the client-setup event lives on the mod bus group. */
     public static void init(FMLJavaModLoadingContext context) {
         ArcadeClient.init();
-        //? if >=1.21.9 {
+        //? if >=26.4 {
+        /*// 26.4: screens and block-entity renderers are client registries with no Forge register event.
+        FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(event -> event.enqueueWork(() -> {
+            ForgeClientRegistries.screen(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
+            ForgeClientRegistries.screen(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
+            ForgeClientRegistries.screen(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+            ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.ARCADE_CABINET.get(),
+                    ctx -> new ArcadeCabinetRenderer());
+            ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.MARQUEE_SCREEN.get(),
+                    ctx -> new MarqueeScreenRenderer());
+            ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.GAME_BENCH.get(), ctx -> new GameBenchRenderer());
+            ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(),
+                    ctx -> new DuplicatorRenderer());
+            ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(),
+                    ctx -> new ExchangeRenderer());
+        }));
+        *///?} else if >=1.21.9 {
         FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(event -> event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             MenuScreens.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
@@ -55,6 +73,8 @@ public final class ForgeClientSetup {
             event.registerBlockEntityRenderer(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
         });
+        //?}
+        //? if >=1.21.9 {
         RegisterKeyMappingsEvent.BUS.addListener(event -> {
             ArcadeKeys.all().forEach(event::register);
         });

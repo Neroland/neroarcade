@@ -5,7 +5,11 @@ import java.util.function.Function;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
+//? if >=26.4 {
+/*import net.minecraft.world.level.block.sounds.BlockSoundSets;
+*///?} else {
 import net.minecraft.world.level.block.SoundType;
+//?}
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -64,7 +68,11 @@ public final class ModBlocks {
 
     public static final RegistryEntry<Block> LINK_CABLE = register(ArcadeIds.LINK_CABLE,
             key -> new LinkCableBlock(BlockBehaviour.Properties.of().setId(key).mapColor(MapColor.COLOR_CYAN)
+                    //? if >=26.4 {
+                    /*.strength(0.5F).noOcclusion().sound(BlockSoundSets.WOOL)));
+                    *///?} else {
                     .strength(0.5F).noOcclusion().sound(SoundType.WOOL)));
+                    //?}
 
     private ModBlocks() {
     }
@@ -80,7 +88,11 @@ public final class ModBlocks {
                 .mapColor(MapColor.COLOR_BLACK)
                 .strength(3.0F, 6.0F)
                 .noOcclusion()
+                //? if >=26.4 {
+                /*.sound(BlockSoundSets.METAL);
+                *///?} else {
                 .sound(SoundType.METAL);
+                //?}
     }
 
     /** Classload-forcing no-op (init step 3). */

@@ -132,7 +132,12 @@ public final class Exchange {
     }
 
     static boolean isOp(ServerPlayer player) {
+        //? if >=26.4 {
+        /*return Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
+                net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)).test(player.createCommandSourceStack());
+        *///?} else {
         return Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(player.createCommandSourceStack());
+        //?}
     }
 
     static long now() {

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Minecraft 26.4 on NeoForge and Fabric. Forge has not released 26.4 yet, so there is no Forge 26.4 jar for now.
+- The code is updated for the Minecraft 26.4 API (block sound sets, menu slot sections, the new screen, command permission and client registry calls).
 - Create compatibility (data only): the Arcade Cabinet, Link Bus, Link Cable, Marquee Screen and Game Bench are in
   Create's `create:non_movable` block tag (`data/create/tags/block/non_movable.json`), so a Create contraption cannot
   move a block whose seat or bus membership is recorded by position. No dependency on Create; the tag is only read
@@ -20,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Dependencies: Neroland Core 1.30.0, Forge 26.2-65.1.7, Forge 26.3-66.1.11, JEI 29.54.0.123 (26.1.2), JEI 31.25.0.136
+- Dependencies: Neroland Core 1.30.1, Forge 26.2-65.1.7, Forge 26.3-66.1.11, JEI 29.54.0.123 (26.1.2), JEI 31.25.0.136
   (26.3), NeroEconomy 0.11.0, the Neroland convention plugins 0.3.0.
 
 ## [0.6.0] - 2026-12-04

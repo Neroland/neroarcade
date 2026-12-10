@@ -239,7 +239,11 @@ public class GameBenchScreen extends AbstractContainerScreen<GameBenchMenu> {
             ArcadeButton clear = new ArcadeButton(x + RACK_R - 14, rowTop + 3, 12, 12, Component.literal("✕"),
                     b -> clearGhosts(type)).danger(true);
             clear.setHelp(Component.translatable(BenchModel.helpKey(BenchModel.Button.CLEAR)));
+            //? if >=26.4 {
+            /*clear.setVisible(false);
+            *///?} else {
             clear.visible = false;
+            //?}
             clearButtons[type.ordinal()] = addRenderableWidget(clear);
         }
         builtPropsFor = "";
@@ -380,7 +384,11 @@ public class GameBenchScreen extends AbstractContainerScreen<GameBenchMenu> {
             for (int s = 0; s < type.maxStack; s++) {
                 ghost |= menu.isGhost(BenchSlots.index(type, s));
             }
+            //? if >=26.4 {
+            /*clear.setVisible(ghost);
+            *///?} else {
             clear.visible = ghost;
+            //?}
             String why = BenchModel.whyDisabled(BenchModel.Button.CLEAR, c);
             if (why == null) {
                 clear.enable();
@@ -605,10 +613,22 @@ public class GameBenchScreen extends AbstractContainerScreen<GameBenchMenu> {
 
     // --- drawing ------------------------------------------------------------------------------------
 
+    //? if >=26.4 {
+    /*@Override
+    public void extractContents(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+    *///?} else {
     @Override
     public void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    //?}
         drawPanel(g, mouseX, mouseY);
+        //? if >=26.4 {
+        /*super.extractContents(g);
+        *///?} else {
         super.extractContents(g, mouseX, mouseY, partialTick);
+        //?}
         drawOverlays(g, mouseX, mouseY);
     }
 
@@ -712,7 +732,11 @@ public class GameBenchScreen extends AbstractContainerScreen<GameBenchMenu> {
             fitted(g, word, x + 16, rowTop + 5, 60, colour);
 
             int textX = leftPos + BenchLayout.RACK_X + type.maxStack * BenchLayout.STACK_STEP + 3;
+            //? if >=26.4 {
+            /*boolean ghost = clearButtons[type.ordinal()] != null && clearButtons[type.ordinal()].isVisible();
+            *///?} else {
             boolean ghost = clearButtons[type.ordinal()] != null && clearButtons[type.ordinal()].visible;
+            //?}
             int textRight = leftPos + RACK_R - (ghost ? 18 : 4);
             BenchWarning warning = null;
             for (BenchWarning w : warnings) {
@@ -732,6 +756,9 @@ public class GameBenchScreen extends AbstractContainerScreen<GameBenchMenu> {
                 lineColour = filled(type) ? ArcadeColours.TITLE : ArcadeColours.SUBTLE;
             }
             fitted(g, line, textX, rowTop + 5, textRight - textX, lineColour);
+            //? if >=26.4 {
+            /*Slot hoveredSlot = hoveredSlot(); // 26.4: the hovered slot is a SlotWidget
+            *///?}
             if (mouseX >= leftPos + RACK_L && mouseX < textRight && mouseY >= rowTop
                     && mouseY < rowTop + BenchLayout.RACK_ROW && hoveredSlot == null) {
                 List<Component> tip = new ArrayList<>();
@@ -892,7 +919,17 @@ public class GameBenchScreen extends AbstractContainerScreen<GameBenchMenu> {
         }
     }
 
+    //? if >=26.4 {
+    /*private Slot hoveredSlot() {
+        net.minecraft.client.gui.components.inventory.SlotWidget widget = getHoveredSlot();
+        return widget == null ? null : widget.slot();
+    }
+    *///?}
+
     private void drawOverlays(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        //? if >=26.4 {
+        /*Slot hoveredSlot = hoveredSlot(); // 26.4: the hovered slot is a SlotWidget
+        *///?}
         if (hoveredSlot != null && BenchSlots.isChipSlot(hoveredSlot.index) && menu.isGhost(hoveredSlot.index)
                 && menu.getCarried().isEmpty()) {
             tooltip(g, List.of(Component.translatable("neroarcade.bench.ghost_tip")), mouseX, mouseY);
@@ -916,8 +953,15 @@ public class GameBenchScreen extends AbstractContainerScreen<GameBenchMenu> {
         }
     }
 
+    //? if >=26.4 {
+    /*@Override
+    protected void extractLabels(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+    *///?} else {
     @Override
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    //?}
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, ArcadeColours.SUBTLE, false);
     }
 
@@ -1024,9 +1068,15 @@ public class GameBenchScreen extends AbstractContainerScreen<GameBenchMenu> {
 
         static void deny() {
             try {
+                //? if >=26.4 {
+                /*net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
+                        net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                                net.minecraft.core.Holder.direct(ModSounds.CABINET_DENY.get()), 1.0F, 0.6F));
+                *///?} else {
                 net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
                         net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(ModSounds.CABINET_DENY.get(),
                                 1.0F, 0.6F));
+                //?}
             } catch (RuntimeException e) {
                 // never let a sound break the screen
             }

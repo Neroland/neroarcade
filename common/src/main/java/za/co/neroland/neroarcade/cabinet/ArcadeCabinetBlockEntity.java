@@ -789,7 +789,11 @@ public class ArcadeCabinetBlockEntity extends BlockEntity implements SeatHolder 
      * readable, and for a bus node the host it mirrors. Never the cartridge itself (it carries the author UUID).
      */
     @Override
+    //? if >=26.4 {
+    /*public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
+    *///?} else {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    //?}
         CompoundTag tag = new CompoundTag();
         if (!cartridge.isEmpty()) {
             StoredCartridge stored = CartridgeItem.storedOf(cartridge);

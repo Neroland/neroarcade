@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Dependencies: Neroland Core 1.29.0; optional NeroEconomy 0.11.0 (coin-op bridge); JEI 29.54.0.123 (26.1.2) and
+- Dependencies: Neroland Core 1.30.1; optional NeroEconomy 0.11.0 (coin-op bridge); JEI 29.54.0.123 (26.1.2) and
   31.25.0.136 (26.3); the Neroland build conventions 0.2.1; NeoForge, Forge 26.3 and Fabric API patch updates on
   their Minecraft lines.
 

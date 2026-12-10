@@ -14,8 +14,6 @@ NeroArcade is the **mini-game construction kit** of the Neroland ecosystem. A ga
 
 Built on **Neroland Core**, so it shares the ecosystem's config framework, materials, progression milestones and the one data-erasure hook every Nero mod answers to.
 
-*(In development — first release 0.1.0-beta.1.)*
-
 ---
 
 ## What it adds

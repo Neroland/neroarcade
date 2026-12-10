@@ -105,13 +105,25 @@ public class ArcadeButton extends AbstractWidget {
         return false;
     }
 
+    //? if >=26.4 {
+    /*@Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+    *///?} else {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    //?}
         int x = getX();
         int y = getY();
         int w = getWidth();
         int h = getHeight();
+        //? if >=26.4 {
+        /*boolean hot = this.active && (isHovered() || isFocused());
+        *///?} else {
         boolean hot = this.active && isHoveredOrFocused();
+        //?}
         int edge;
         int body;
         if (!this.active) {

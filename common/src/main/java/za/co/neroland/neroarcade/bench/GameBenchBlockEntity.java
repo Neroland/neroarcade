@@ -324,7 +324,11 @@ public class GameBenchBlockEntity extends BlockEntity implements MenuProvider, S
      * preview the bench screen gets). Never the container or the tray.
      */
     @Override
+    //? if >=26.4 {
+    /*public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
+    *///?} else {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    //?}
         CompoundTag tag = new CompoundTag();
         tag.putInt(KEY_RACK, rackMask());
         GameDef.CODEC.encodeStart(NbtOps.INSTANCE, draft.preview()).result().ifPresent(t -> tag.put(KEY_PREVIEW, t));

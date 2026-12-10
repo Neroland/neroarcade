@@ -5,7 +5,7 @@
 NeroArcade is a Minecraft mod for building, playing and sharing mini games inside Minecraft. It is part of
 the Neroland mod family and is built on **Neroland Core**.
 
-**Status: 0.7.0 — runtime verification pending.**
+**Status: 0.8.0 (`mod_version`) — final review fixes applied; runtime verification pending.**
 
 **Arcade Hall for NeroColonies (0.6.0).** Data only:
 three blueprint levels under `data/neroarcade/nerocolonies/blueprints/` and a building morale file
@@ -97,8 +97,9 @@ determinism change: re-pin only on purpose and say why in the change.
 
 ## Build
 
-Stonecutter produces 27 cells (three loaders x nine Minecraft lines: 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10,
-1.21.11, 26.1.2, 26.2, 26.3; source is written for 26.x, older lines use `//?` blocks and `legacyRenames`). Never run a plain `build`: the root
+Stonecutter produces 57 cells, the `mc_versions` lines 1.20 through 26.4 (1.20 to 1.20.6, 1.21.1, 1.21.3, 1.21.4,
+1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4): Fabric on every line, NeoForge from 1.20.2,
+Forge on every line but 1.20.5 (no Forge release for it). Source is written for 26.x; older lines use `//?` blocks and `legacyRenames`. Never run a plain `build`: the root
 `:fabric`, `:forge` and `:neoforge` projects are vestigial containers. Build the cells explicitly:
 
 ```text

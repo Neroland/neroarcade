@@ -5,7 +5,9 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+//? if <26.4 {
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+//?}
 //? if >=1.20.5 {
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -14,7 +16,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.event.TickEvent;
 *///?}
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-//? if >=1.20.4 {
+//? if >=1.20.4 <26.4 {
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 //?}
 import net.neoforged.neoforge.common.NeoForge;
@@ -48,7 +50,10 @@ public final class NeoForgeClientSetup {
 
     public static void init(IEventBus modEventBus, ModContainer modContainer) {
         ArcadeClient.init();
-        //? if >=1.20.4 {
+        //? if >=26.4 {
+        /*// 26.4 keeps menu screens and block entity renderers in client registries, filled through RegisterEvent.
+        modEventBus.addListener(NeoForgeClientSetup::onRegisterClient);
+        *///?} else if >=1.20.4 {
         modEventBus.addListener((RegisterMenuScreensEvent event) -> {
             event.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             event.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
@@ -62,6 +67,7 @@ public final class NeoForgeClientSetup {
             net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
         }));
         *///?}
+        //? if <26.4 {
         modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_CABINET.get(), ctx -> new ArcadeCabinetRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.MARQUEE_SCREEN.get(), ctx -> new MarqueeScreenRenderer());
@@ -69,9 +75,14 @@ public final class NeoForgeClientSetup {
             event.registerBlockEntityRenderer(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
         });
+        //?}
         //? if >=1.20.5 {
         modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
+                //? if >=26.4 {
+                /*Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "arcade_hud"), g -> ArcadeHud.render(g)));
+                *///?} else {
                 Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "arcade_hud"), (g, delta) -> ArcadeHud.render(g)));
+                //?}
         //?} else {
         /*modEventBus.addListener((RegisterGuiOverlaysEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "arcade_hud"),
@@ -102,4 +113,39 @@ public final class NeoForgeClientSetup {
         // A new session starts from a clean client mirror.
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ArcadeNetwork.clearClientCaches());
     }
+    //? if >=26.4 {
+
+    /*private static void onRegisterClient(net.neoforged.neoforge.registries.RegisterEvent event) {
+        event.register(net.minecraft.client.core.registries.ClientRegistries.MENU_SCREEN, helper -> {
+            menuScreen(helper, ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
+            menuScreen(helper, ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
+            menuScreen(helper, ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+        });
+        event.register(net.minecraft.client.core.registries.ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> {
+            blockEntityRenderer(helper, ModBlockEntities.ARCADE_CABINET.get(), ctx -> new ArcadeCabinetRenderer());
+            blockEntityRenderer(helper, ModBlockEntities.MARQUEE_SCREEN.get(), ctx -> new MarqueeScreenRenderer());
+            blockEntityRenderer(helper, ModBlockEntities.GAME_BENCH.get(), ctx -> new GameBenchRenderer());
+            blockEntityRenderer(helper, ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
+            blockEntityRenderer(helper, ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
+        });
+    }
+
+    private static <M extends net.minecraft.world.inventory.AbstractContainerMenu,
+            U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<M>>
+            void menuScreen(net.neoforged.neoforge.registries.RegisterEvent.RegisterHelper<
+                    net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<?, ?>> helper,
+                    net.minecraft.world.inventory.MenuType<M> type,
+                    net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<M, U> constructor) {
+        helper.register(net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type), constructor);
+    }
+
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity,
+            S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState>
+            void blockEntityRenderer(net.neoforged.neoforge.registries.RegisterEvent.RegisterHelper<
+                    net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?>> helper,
+                    net.minecraft.world.level.block.entity.BlockEntityType<? extends T> type,
+                    net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
+        helper.register(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
+    }
+    *///?}
 }

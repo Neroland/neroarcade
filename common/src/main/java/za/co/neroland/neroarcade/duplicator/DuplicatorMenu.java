@@ -82,11 +82,20 @@ public class DuplicatorMenu extends AbstractContainerMenu {
         addSlot(new OutputSlot(container, SLOT_OUT_COPY, OUT_X + 22, OUT_Y));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
+                //? if >=26.4 {
+                /*addSlot(new Slot(playerInventory, col + row * 9 + 9, INVENTORY_X + col * 18, INVENTORY_Y + row * 18,
+                        Slot.Section.INVENTORY));
+                *///?} else {
                 addSlot(new Slot(playerInventory, col + row * 9 + 9, INVENTORY_X + col * 18, INVENTORY_Y + row * 18));
+                //?}
             }
         }
         for (int col = 0; col < 9; col++) {
+            //? if >=26.4 {
+            /*addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, INVENTORY_Y + 58, Slot.Section.HOTBAR));
+            *///?} else {
             addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, INVENTORY_Y + 58));
+            //?}
         }
         addDataSlots(data);
     }
@@ -157,8 +166,13 @@ public class DuplicatorMenu extends AbstractContainerMenu {
         private final boolean original;
 
         InputSlot(Container container, int index, int x, int y, boolean original) {
+            //? if >=26.4 {
+            /*super(container, index, x, y, Slot.Section.INPUT);
+            this.original = original;
+            *///?} else {
             super(container, index, x, y);
             this.original = original;
+            //?}
         }
 
         @Override
@@ -183,8 +197,13 @@ public class DuplicatorMenu extends AbstractContainerMenu {
     /** A finished cartridge: take only. */
     private static final class OutputSlot extends Slot {
         OutputSlot(Container container, int index, int x, int y) {
+            //? if >=26.4 {
+            /*super(container, index, x, y, Slot.Section.RESULT);
+        }
+            *///?} else {
             super(container, index, x, y);
         }
+            //?}
 
         @Override
         public boolean mayPlace(ItemStack stack) {

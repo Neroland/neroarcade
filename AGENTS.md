@@ -97,9 +97,9 @@ determinism change: re-pin only on purpose and say why in the change.
 
 ## Build
 
-Stonecutter produces 56 cells, the `mc_versions` lines 1.20 through 26.4 (1.20 to 1.20.6, 1.21.1, 1.21.3, 1.21.4,
+Stonecutter produces 57 cells, the `mc_versions` lines 1.20 through 26.4 (1.20 to 1.20.6, 1.21.1, 1.21.3, 1.21.4,
 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4): Fabric on every line, NeoForge from 1.20.2,
-Forge on every line but 1.20.5 and 26.4 (no Forge release for those). Source is written for 26.x; older lines use `//?` blocks and `legacyRenames`. Never run a plain `build`: the root
+Forge on every line but 1.20.5 (no Forge release for it). Source is written for 26.x; older lines use `//?` blocks and `legacyRenames`. Never run a plain `build`: the root
 `:fabric`, `:forge` and `:neoforge` projects are vestigial containers. Build the cells explicitly:
 
 ```text

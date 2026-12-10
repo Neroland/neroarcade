@@ -30,6 +30,7 @@ import za.co.neroland.neroarcade.client.render.AttractReplays;
 import za.co.neroland.neroarcade.client.render.CabinetScreens;
 import za.co.neroland.neroarcade.client.render.TextureLru;
 import za.co.neroland.neroarcade.command.GalleryLayout;
+import za.co.neroland.nerolandcore.command.CommandArguments;
 
 /**
  * CLIENT, creative-debug: the client commands that sit beside the gallery. Their roots are {@code /nsarcgallery} and
@@ -84,7 +85,7 @@ public final class GalleryCapture {
         dispatcher.register(LiteralArgumentBuilder.<S>literal("nsarcgallery")
                 .then(LiteralArgumentBuilder.<S>literal("capture")
                         .executes(ctx -> start("night"))
-                        .then(RequiredArgumentBuilder.<S, String>argument("time", StringArgumentType.word())
+                        .then(RequiredArgumentBuilder.<S, String>argument("time", CommandArguments.word())
                                 .executes(ctx -> start(StringArgumentType.getString(ctx, "time"))))));
         dispatcher.register(LiteralArgumentBuilder.<S>literal("nsarcber")
                 .executes(ctx -> berRecord())

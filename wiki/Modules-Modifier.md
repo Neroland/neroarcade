@@ -5,10 +5,10 @@ The **Modifier** slot adds one twist to the whole game. One chip. Empty means no
 
 | Chip | What it does | Recipe (shapeless) |
 | --- | --- | --- |
-| **Fog** | Only a circle around your pawn is visible. | Blank Chip + amethyst shard + gray dye |
-| **Low Gravity** | Falling things fall slower; hops last longer. | Blank Chip + amethyst shard + feather |
-| **Mirror** | Your controls are flipped on one or both axes. | Blank Chip + amethyst shard + glass |
-| **Wrap-around** | The edges join up: leave one side, arrive on the other. | Blank Chip + amethyst shard + string |
+| **Fog** | Only a circle around your pawn is visible. | Blank Module Chip + amethyst shard + gray dye |
+| **Low Gravity** | Falling things fall slower; hops last longer. | Blank Module Chip + amethyst shard + feather |
+| **Mirror** | Your controls are flipped on one or both axes. | Blank Module Chip + amethyst shard + glass |
+| **Wrap-around** | The edges join up: leave one side, arrive on the other. | Blank Module Chip + amethyst shard + string |
 
 ## Fog
 

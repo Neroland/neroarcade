@@ -69,21 +69,21 @@ public class GameBenchMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 //? if >=26.4 {
-                /*addSlot(new Slot(playerInventory, col + row * 9 + 9, BenchLayout.INVENTORY_X + col * 18,
-                        BenchLayout.INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
-                *///?} else {
                 addSlot(new Slot(playerInventory, col + row * 9 + 9, BenchLayout.INVENTORY_X + col * 18,
+                        BenchLayout.INVENTORY_Y + row * 18, Slot.Section.INVENTORY));
+                //?} else {
+                /*addSlot(new Slot(playerInventory, col + row * 9 + 9, BenchLayout.INVENTORY_X + col * 18,
                         BenchLayout.INVENTORY_Y + row * 18));
-                //?}
+                *///?}
             }
         }
         for (int col = 0; col < 9; col++) {
             //? if >=26.4 {
-            /*addSlot(new Slot(playerInventory, col, BenchLayout.INVENTORY_X + col * 18, BenchLayout.INVENTORY_Y + 58,
+            addSlot(new Slot(playerInventory, col, BenchLayout.INVENTORY_X + col * 18, BenchLayout.INVENTORY_Y + 58,
                     Slot.Section.HOTBAR));
-            *///?} else {
-            addSlot(new Slot(playerInventory, col, BenchLayout.INVENTORY_X + col * 18, BenchLayout.INVENTORY_Y + 58));
-            //?}
+            //?} else {
+            /*addSlot(new Slot(playerInventory, col, BenchLayout.INVENTORY_X + col * 18, BenchLayout.INVENTORY_Y + 58));
+            *///?}
         }
         addDataSlots(data);
     }
@@ -168,11 +168,11 @@ public class GameBenchMenu extends AbstractContainerMenu {
 
         ChipSlot(Container container, int rackIndex) {
             //? if >=26.4 {
-            /*super(container, rackIndex, BenchLayout.chipX(rackIndex), BenchLayout.chipY(rackIndex),
+            super(container, rackIndex, BenchLayout.chipX(rackIndex), BenchLayout.chipY(rackIndex),
                     Slot.Section.CONTAINER);
-            *///?} else {
-            super(container, rackIndex, BenchLayout.chipX(rackIndex), BenchLayout.chipY(rackIndex));
-            //?}
+            //?} else {
+            /*super(container, rackIndex, BenchLayout.chipX(rackIndex), BenchLayout.chipY(rackIndex));
+            *///?}
             this.rackIndex = rackIndex;
         }
 
@@ -197,10 +197,10 @@ public class GameBenchMenu extends AbstractContainerMenu {
     private static final class TraySlot extends Slot {
         TraySlot(Container container) {
             //? if >=26.4 {
-            /*super(container, BenchSlots.TRAY, BenchLayout.TRAY_X, BenchLayout.TRAY_Y, Slot.Section.INPUT);
-            *///?} else {
-            super(container, BenchSlots.TRAY, BenchLayout.TRAY_X, BenchLayout.TRAY_Y);
-            //?}
+            super(container, BenchSlots.TRAY, BenchLayout.TRAY_X, BenchLayout.TRAY_Y, Slot.Section.INPUT);
+            //?} else {
+            /*super(container, BenchSlots.TRAY, BenchLayout.TRAY_X, BenchLayout.TRAY_Y);
+            *///?}
         }
 
         @Override

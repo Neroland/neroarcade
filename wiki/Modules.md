@@ -19,7 +19,7 @@ There are 43 chips in this version.
 
 ## Crafting chips
 
-Every chip starts as a **Blank Chip** (copper ingot, redstone, copper ingot in a row; makes four). Craft a Blank
+Every chip starts as a **Blank Module Chip** (copper ingot, redstone, copper ingot in a row; makes four). Craft a Blank Module
 Chip with its slot's **ingredient** (the table above) and, for every chip except the seven defaults, **one more
 item** that tells the chips of a slot apart. All chip recipes are shapeless. Each slot page lists the full recipe of
 every chip. Chips are never used up by the bench.

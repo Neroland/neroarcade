@@ -4,8 +4,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.Minecraft;
 //? if <26.4 {
-import net.minecraft.client.renderer.texture.DynamicTexture;
-//?}
+/*import net.minecraft.client.renderer.texture.DynamicTexture;
+*///?}
 import net.minecraft.resources.Identifier;
 
 import org.jetbrains.annotations.Nullable;
@@ -23,12 +23,12 @@ public final class ScreenTexture {
 
     private final Identifier id;
     //? if >=26.4 {
-    /*// 26.4 has no DynamicTexture: a GPU texture plus a CPU image, registered through an external texture provider.
+    // 26.4 has no DynamicTexture: a GPU texture plus a CPU image, registered through an external texture provider.
     private net.minecraft.client.renderer.texture.@Nullable TextureResources texture;
     private @Nullable NativeImage image;
-    *///?} else {
-    private @Nullable DynamicTexture texture;
-    //?}
+    //?} else {
+    /*private @Nullable DynamicTexture texture;
+    *///?}
     private long lastChecksum;
     private ThemePalettes.@Nullable Theme lastTheme;
     private boolean lastScanlines;
@@ -46,15 +46,15 @@ public final class ScreenTexture {
     public void upload(ScreenRenderer renderer, ThemePalettes.Theme theme, boolean scanlines) {
         long checksum = renderer.checksum();
         //? if >=26.4 {
-        /*net.minecraft.client.renderer.texture.TextureResources current = texture;
-        *///?} else {
-        DynamicTexture current = texture;
-        //?}
+        net.minecraft.client.renderer.texture.TextureResources current = texture;
+        //?} else {
+        /*DynamicTexture current = texture;
+        *///?}
         if (current != null && checksum == lastChecksum && theme == lastTheme && scanlines == lastScanlines) {
             return;
         }
         //? if >=26.4 {
-        /*if (current == null) {
+        if (current == null) {
             int size = ScreenPixels.TEXTURE;
             com.mojang.renderpearl.api.device.GpuDevice device = com.mojang.blaze3d.systems.RenderSystem.getDevice();
             com.mojang.renderpearl.api.textures.GpuTexture gpu = device.createTexture(id.toString(),
@@ -70,14 +70,14 @@ public final class ScreenTexture {
             image = new NativeImage(size, size, false);
         }
         NativeImage image = this.image;
-        *///?} else if >=1.21.5 {
-        if (current == null) {
+        //?} else if >=1.21.5 {
+        /*if (current == null) {
             current = new DynamicTexture(id::toString, ScreenPixels.TEXTURE, ScreenPixels.TEXTURE, false);
             Minecraft.getInstance().getTextureManager().register(id, current);
             texture = current;
         }
         NativeImage image = current.getPixels();
-        //?} else {
+        *///?} else {
         /*if (current == null) {
             current = new DynamicTexture(ScreenPixels.TEXTURE, ScreenPixels.TEXTURE, false);
             Minecraft.getInstance().getTextureManager().register(id, current);
@@ -98,11 +98,11 @@ public final class ScreenTexture {
             }
         }
         //? if >=26.4 {
-        /*image.writeToGpuTexture(com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder(),
+        image.writeToGpuTexture(com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder(),
                 current.texture());
-        *///?} else {
-        current.upload();
-        //?}
+        //?} else {
+        /*current.upload();
+        *///?}
         uploads++;
         ArcadeBerStats.upload();
         lastChecksum = checksum;
@@ -130,12 +130,12 @@ public final class ScreenTexture {
         if (texture != null) {
             Minecraft.getInstance().getTextureManager().release(id);
             //? if >=26.4 {
-            /*texture.close();
+            texture.close();
             if (image != null) {
                 image.close();
                 image = null;
             }
-            *///?}
+            //?}
             texture = null;
         }
         lastTheme = null;

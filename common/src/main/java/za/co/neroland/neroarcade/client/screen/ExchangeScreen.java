@@ -190,16 +190,16 @@ public class ExchangeScreen extends AbstractContainerScreen<ExchangeMenu> {
         boolean tray = menu.tray().getItem(0).is(ModItems.BLANK_CARTRIDGE.get());
         boolean draftTab = drafts();
         //? if >=26.4 {
-        /*download.setVisible(!draftTab);
+        download.setVisible(!draftTab);
         heart.setVisible(!draftTab);
         unpublish.setVisible(!draftTab);
         fetch.setVisible(draftTab);
-        *///?} else {
-        download.visible = !draftTab;
+        //?} else {
+        /*download.visible = !draftTab;
         heart.visible = !draftTab;
         unpublish.visible = !draftTab;
         fetch.visible = draftTab;
-        //?}
+        *///?}
         set(gamesTab, null);
         set(draftsTab, null);
         set(prev, p != null && p.page() > 0 ? null : Component.translatable("neroarcade.exchange.why.first_page"));
@@ -281,15 +281,15 @@ public class ExchangeScreen extends AbstractContainerScreen<ExchangeMenu> {
     // --- drawing --------------------------------------------------------------------------------------
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     public void extractContents(GuiGraphicsExtractor g) {
         int mouseX = g.mouseX();
         int mouseY = g.mouseY();
         float partialTick = g.partialTicks();
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-    //?}
+    *///?}
         int x = leftPos;
         int y = topPos;
         ExchangePagePayload p = page();
@@ -332,10 +332,10 @@ public class ExchangeScreen extends AbstractContainerScreen<ExchangeMenu> {
         g.fill(x + PAD, ty + 6, x + PAD + 4, ty + 10, colour);
         wrapped(g, status, x + PAD + 8, ty + 4, 148 - PAD - 12, 3, colour);
         //? if >=26.4 {
-        /*super.extractContents(g);
-        *///?} else {
-        super.extractContents(g, mouseX, mouseY, partialTick);
-        //?}
+        super.extractContents(g);
+        //?} else {
+        /*super.extractContents(g, mouseX, mouseY, partialTick);
+        *///?}
     }
 
     private void drawRows(GuiGraphicsExtractor g, @Nullable ExchangePagePayload p, int mouseX, int mouseY) {
@@ -517,14 +517,14 @@ public class ExchangeScreen extends AbstractContainerScreen<ExchangeMenu> {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     protected void extractLabels(GuiGraphicsExtractor g) {
         int mouseX = g.mouseX();
         int mouseY = g.mouseY();
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-    //?}
+    *///?}
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, ArcadeColours.SUBTLE, false);
     }
 

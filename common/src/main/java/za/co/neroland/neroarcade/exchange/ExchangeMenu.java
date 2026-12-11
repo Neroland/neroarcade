@@ -65,19 +65,19 @@ public class ExchangeMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 //? if >=26.4 {
-                /*addSlot(new Slot(playerInventory, col + row * 9 + 9, INVENTORY_X + col * 18, INVENTORY_Y + row * 18,
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, INVENTORY_X + col * 18, INVENTORY_Y + row * 18,
                         Slot.Section.INVENTORY));
-                *///?} else {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, INVENTORY_X + col * 18, INVENTORY_Y + row * 18));
-                //?}
+                //?} else {
+                /*addSlot(new Slot(playerInventory, col + row * 9 + 9, INVENTORY_X + col * 18, INVENTORY_Y + row * 18));
+                *///?}
             }
         }
         for (int col = 0; col < 9; col++) {
             //? if >=26.4 {
-            /*addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, INVENTORY_Y + 58, Slot.Section.HOTBAR));
-            *///?} else {
-            addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, INVENTORY_Y + 58));
-            //?}
+            addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, INVENTORY_Y + 58, Slot.Section.HOTBAR));
+            //?} else {
+            /*addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, INVENTORY_Y + 58));
+            *///?}
         }
     }
 
@@ -151,10 +151,10 @@ public class ExchangeMenu extends AbstractContainerMenu {
     private static final class TraySlot extends Slot {
         TraySlot(Container container) {
             //? if >=26.4 {
-            /*super(container, 0, TRAY_X, TRAY_Y, Slot.Section.INPUT);
-            *///?} else {
-            super(container, 0, TRAY_X, TRAY_Y);
-            //?}
+            super(container, 0, TRAY_X, TRAY_Y, Slot.Section.INPUT);
+            //?} else {
+            /*super(container, 0, TRAY_X, TRAY_Y);
+            *///?}
         }
 
         @Override

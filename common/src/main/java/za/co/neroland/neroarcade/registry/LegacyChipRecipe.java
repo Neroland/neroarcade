@@ -33,8 +33,8 @@ public final class LegacyChipRecipe extends ShapelessRecipe {
         //? if >=1.20.2 {
         super(recipe.getGroup(), recipe.category(), chip(recipe, module), recipe.getIngredients());
         //?} else {
-        super(recipe.getId(), recipe.getGroup(), recipe.category(), chip(recipe, module), recipe.getIngredients());
-        //?}
+        /^super(recipe.getId(), recipe.getGroup(), recipe.category(), chip(recipe, module), recipe.getIngredients());
+        ^///?}
         this.recipe = recipe;
         this.module = module;
     }
@@ -73,7 +73,7 @@ public final class LegacyChipRecipe extends ShapelessRecipe {
             return new LegacyChipRecipe(VANILLA.fromNetwork(buf), buf.readResourceLocation());
         }
         //?} else {
-        @Override
+        /^@Override
         public LegacyChipRecipe fromJson(Identifier id, JsonObject json) {
             return new LegacyChipRecipe(VANILLA.fromJson(id, GsonHelper.getAsJsonObject(json, "recipe")),
                     Identifier.tryParse(GsonHelper.getAsString(json, "module")));
@@ -83,7 +83,7 @@ public final class LegacyChipRecipe extends ShapelessRecipe {
         public LegacyChipRecipe fromNetwork(Identifier id, FriendlyByteBuf buf) {
             return new LegacyChipRecipe(VANILLA.fromNetwork(id, buf), buf.readResourceLocation());
         }
-        //?}
+        ^///?}
 
         @Override
         public void toNetwork(FriendlyByteBuf buf, LegacyChipRecipe recipe) {

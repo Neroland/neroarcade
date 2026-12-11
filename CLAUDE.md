@@ -5,7 +5,7 @@
 NeroArcade is a Minecraft mod for building, playing and sharing mini games inside Minecraft. It is part of
 the Neroland mod family and is built on **Neroland Core**.
 
-**Status: 0.8.3 (`mod_version`) — final review fixes applied; runtime verification pending.**
+**Status: 0.8.4 (`mod_version`) — final review fixes applied; runtime verification pending.**
 
 **Arcade Hall for NeroColonies (0.6.0).** Data only:
 three blueprint levels under `data/neroarcade/nerocolonies/blueprints/` and a building morale file
@@ -106,7 +106,7 @@ Forge on every line but 1.20.5 (no Forge release for it). Source is written for 
 ./gradlew :neoforge:26.1.2:build :neoforge:26.2:build :neoforge:26.3:build \
           :forge:26.1.2:build :forge:26.2:build :forge:26.3:build \
           :fabric:26.1.2:build :fabric:26.2:build :fabric:26.3:build
-./gradlew :fabric:26.2:ecjCheck
+./gradlew :fabric:26.4:ecjCheck
 ```
 
 The scripts apply the `za.co.neroland.*` convention plugins from

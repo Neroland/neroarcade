@@ -76,11 +76,11 @@ public final class CabinetInteraction {
             return deny(cabinet, player, "neroarcade.cabinet.msg.eject_in_progress");
         }
         //? if >=26.4 {
-        /*boolean op = Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
+        boolean op = Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
                 net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)).test(player.createCommandSourceStack());
-        *///?} else {
-        boolean op = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(player.createCommandSourceStack());
-        //?}
+        //?} else {
+        /*boolean op = Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(player.createCommandSourceStack());
+        *///?}
         if (!op && !mayEject(cabinet.heldSeat(), host, player.getUUID())) {
             return deny(cabinet, player, "neroarcade.cabinet.msg.eject_refused");
         }

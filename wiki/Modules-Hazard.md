@@ -5,11 +5,11 @@ settings is fine). Empty means no hazard. Ingredient: **gunpowder**. [All slots]
 
 | Chip | What it does | Recipe (shapeless) |
 | --- | --- | --- |
-| **Bouncing Ball** | A ball that bounces off walls and bats and scores past a goal line. | Blank Chip + gunpowder + snowball |
-| **Chaser** | A drone that walks toward the nearest pawn through the maze. | Blank Chip + gunpowder + rotten flesh |
-| **Falling Blocks** | Crates drop from the top at random; dodge or catch them. | Blank Chip + gunpowder + cobblestone |
-| **Laser Sweep** | A beam with one gap sweeps back and forth; slip through the gap. | Blank Chip + gunpowder + glowstone dust |
-| **Shrinking Floor** | The outer ring of the floor falls away at a steady interval. | Blank Chip + gunpowder + sand |
+| **Bouncing Ball** | A ball that bounces off walls and bats and scores past a goal line. | Blank Module Chip + gunpowder + snowball |
+| **Chaser** | A drone that walks toward the nearest pawn through the maze. | Blank Module Chip + gunpowder + rotten flesh |
+| **Falling Blocks** | Crates drop from the top at random; dodge or catch them. | Blank Module Chip + gunpowder + cobblestone |
+| **Laser Sweep** | A beam with one gap sweeps back and forth; slip through the gap. | Blank Module Chip + gunpowder + glowstone dust |
+| **Shrinking Floor** | The outer ring of the floor falls away at a steady interval. | Blank Module Chip + gunpowder + sand |
 
 Touching a hazard costs a life unless the pawn has a shield, is a Paddle (it bats things back), or is a Runner in the
 air.

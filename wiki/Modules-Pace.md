@@ -8,9 +8,9 @@ quarter. The clock always counts real seconds.
 
 | Chip | What it does | Recipe (shapeless) |
 | --- | --- | --- |
-| **Steady** (default) | The game runs at one constant speed. | Blank Chip + repeater |
-| **Pulse** | Alternates bursts of full speed with slow stretches. | Blank Chip + repeater + redstone torch |
-| **Ramp** | Starts slow and speeds up to full speed in steps. | Blank Chip + repeater + redstone |
+| **Steady** (default) | The game runs at one constant speed. | Blank Module Chip + repeater |
+| **Pulse** | Alternates bursts of full speed with slow stretches. | Blank Module Chip + repeater + redstone torch |
+| **Ramp** | Starts slow and speeds up to full speed in steps. | Blank Module Chip + repeater + redstone |
 
 ## Steady
 

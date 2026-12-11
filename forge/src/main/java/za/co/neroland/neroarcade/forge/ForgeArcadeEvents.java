@@ -47,12 +47,12 @@ public final class ForgeArcadeEvents {
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent.Post event) ->
                 ServerHooks.fireTick(net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer()));
         //?} else {
-        //MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent event) -> {
-        //    if (event.phase == TickEvent.Phase.END) {
-        //        ServerHooks.fireTick(event.getServer());
-        //    }
-        //});
-        //?}
+        /^MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent event) -> {
+            if (event.phase == TickEvent.Phase.END) {
+                ServerHooks.fireTick(event.getServer());
+            }
+        });
+        ^///?}
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) {
                 ServerHooks.firePlayerLeave(player);

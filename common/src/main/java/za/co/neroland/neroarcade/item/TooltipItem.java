@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 //?}
 
-/** A plain item with one grey tooltip line (Blank Cartridge, Blank Chip). */
+/** A plain item with one grey tooltip line (Blank Cartridge, Blank Module Chip). */
 public class TooltipItem extends Item {
 
     private final String tooltipKey;

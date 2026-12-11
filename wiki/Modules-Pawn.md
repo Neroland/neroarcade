@@ -5,12 +5,12 @@ pawn. Empty means **Cursor**. Ingredient: **Nero Alloy**. [All slots](Modules.md
 
 | Chip | What it does | Recipe (shapeless) |
 | --- | --- | --- |
-| **Cursor** (default) | A free cursor that moves in four directions and stops at walls. | Blank Chip + Nero Alloy |
-| **Paddle** | A slide-along bar that bounces hazards and shots back. | Blank Chip + Nero Alloy + stick |
-| **Runner** | Runs on its own; tap to hop over hazards, steer to change lane. | Blank Chip + Nero Alloy + leather boots |
-| **Serpent** | Always moving; grows with each pickup and dies touching itself. | Blank Chip + Nero Alloy + slime ball |
-| **Ship** | Drifts with inertia and fires shots where it points. | Blank Chip + Nero Alloy + arrow |
-| **Stacker** | Guide falling pieces; full rows clear and score. | Blank Chip + Nero Alloy + brick |
+| **Cursor** (default) | A free cursor that moves in four directions and stops at walls. | Blank Module Chip + Nero Alloy |
+| **Paddle** | A slide-along bar that bounces hazards and shots back. | Blank Module Chip + Nero Alloy + stick |
+| **Runner** | Runs on its own; tap to hop over hazards, steer to change lane. | Blank Module Chip + Nero Alloy + leather boots |
+| **Serpent** | Always moving; grows with each pickup and dies touching itself. | Blank Module Chip + Nero Alloy + slime ball |
+| **Ship** | Drifts with inertia and fires shots where it points. | Blank Module Chip + Nero Alloy + arrow |
+| **Stacker** | Guide falling pieces; full rows clear and score. | Blank Module Chip + Nero Alloy + brick |
 
 Any pawn that stands on a hole in the floor (see Shrinking Floor) loses a life. After losing a life a pawn comes
 back with a short shield (one second) so nothing can wait for it at the spot where it returns.

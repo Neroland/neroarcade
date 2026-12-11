@@ -1,7 +1,7 @@
 package za.co.neroland.neroarcade.forge;
 
 //? if >=26.4 {
-/*import java.util.Map;
+import java.util.Map;
 import java.util.function.Function;
 
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
@@ -108,4 +108,4 @@ final class ForgeClientRegistries {
         }
     }
 }
-*///?}
+//?}

@@ -6,22 +6,22 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 //? if <26.4 {
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-//?}
+/*import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+*///?}
 //? if >=1.20.5 {
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 //?}
 //? if >=1.20.5 <26.4 {
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-//?}
+/*import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+*///?}
 //? if <1.20.5 {
 /*import net.neoforged.neoforge.client.event.RegisterGuiOverlaysEvent;
 import net.neoforged.neoforge.event.TickEvent;
 *///?}
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 //? if >=1.20.4 <26.4 {
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-//?}
+/*import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+*///?}
 import net.neoforged.neoforge.common.NeoForge;
 
 import za.co.neroland.neroarcade.NeroArcadeCommon;
@@ -54,15 +54,15 @@ public final class NeoForgeClientSetup {
     public static void init(IEventBus modEventBus, ModContainer modContainer) {
         ArcadeClient.init();
         //? if >=26.4 {
-        /*// 26.4 keeps menu screens and block entity renderers in client registries, filled through RegisterEvent.
+        // 26.4 keeps menu screens and block entity renderers in client registries, filled through RegisterEvent.
         modEventBus.addListener(NeoForgeClientSetup::onRegisterClient);
-        *///?} else if >=1.20.4 {
-        modEventBus.addListener((RegisterMenuScreensEvent event) -> {
+        //?} else if >=1.20.4 {
+        /*modEventBus.addListener((RegisterMenuScreensEvent event) -> {
             event.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             event.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
             event.register(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
         });
-        //?} else {
+        *///?} else {
         /*// NeoForge 20.2 / 20.3 have no RegisterMenuScreensEvent: screens go through vanilla MenuScreens in client setup.
         modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() -> {
             net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
@@ -71,21 +71,21 @@ public final class NeoForgeClientSetup {
         }));
         *///?}
         //? if <26.4 {
-        modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
+        /*modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_CABINET.get(), ctx -> new ArcadeCabinetRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.MARQUEE_SCREEN.get(), ctx -> new MarqueeScreenRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.GAME_BENCH.get(), ctx -> new GameBenchRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
         });
-        //?}
+        *///?}
         //? if >=26.4 {
-        /*modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterHudLayersEvent event) -> event.registerAboveAll(
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterHudLayersEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "arcade_hud"), g -> ArcadeHud.render(g)));
-        *///?} else if >=1.20.5 {
-        modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
+        //?} else if >=1.20.5 {
+        /*modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "arcade_hud"), (g, delta) -> ArcadeHud.render(g)));
-        //?} else {
+        *///?} else {
         /*modEventBus.addListener((RegisterGuiOverlaysEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "arcade_hud"),
                 (gui, graphics, delta, width, height) -> ArcadeHud.render(graphics)));
@@ -117,7 +117,7 @@ public final class NeoForgeClientSetup {
     }
     //? if >=26.4 {
 
-    /*private static void onRegisterClient(net.neoforged.neoforge.registries.RegisterEvent event) {
+    private static void onRegisterClient(net.neoforged.neoforge.registries.RegisterEvent event) {
         event.register(net.minecraft.client.core.registries.ClientRegistries.MENU_SCREEN, helper -> {
             menuScreen(helper, ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             menuScreen(helper, ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
@@ -149,5 +149,5 @@ public final class NeoForgeClientSetup {
                     net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
         helper.register(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
     }
-    *///?}
+    //?}
 }

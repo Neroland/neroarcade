@@ -5,10 +5,10 @@ settings is fine). Empty means no pickup. Ingredient: **gold nugget**. [All slot
 
 | Chip | What it does | Recipe (shapeless) |
 | --- | --- | --- |
-| **Key** | Keys that unlock the exit; without one they are worth 5 points. | Blank Chip + gold nugget + tripwire hook |
-| **Score Orb** | Orbs worth points; they return unless the rule is to clear them. | Blank Chip + gold nugget + gold nugget |
-| **Shield** | Grab it to shrug off the next hits for a while. | Blank Chip + gold nugget + iron ingot |
-| **Speed Boost** | Grab it to move faster for a while. | Blank Chip + gold nugget + sugar |
+| **Key** | Keys that unlock the exit; without one they are worth 5 points. | Blank Module Chip + gold nugget + tripwire hook |
+| **Score Orb** | Orbs worth points; they return unless the rule is to clear them. | Blank Module Chip + gold nugget + gold nugget |
+| **Shield** | Grab it to shrug off the next hits for a while. | Blank Module Chip + gold nugget + iron ingot |
+| **Speed Boost** | Grab it to move faster for a while. | Blank Module Chip + gold nugget + sugar |
 
 Pickups are placed on free floor cells at random (from the match's seed), never right next to where a player starts.
 Every pickup a Serpent collects makes it longer.

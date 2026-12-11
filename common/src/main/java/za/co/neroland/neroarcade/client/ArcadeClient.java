@@ -182,11 +182,11 @@ public final class ArcadeClient {
         }
         try {
             //? if >=26.4 {
-            /*Minecraft.getInstance().getSoundManager().play(
+            Minecraft.getInstance().getSoundManager().play(
                     SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(sound.get()), pitch, volume));
-            *///?} else {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound.get(), pitch, volume));
-            //?}
+            //?} else {
+            /*Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound.get(), pitch, volume));
+            *///?}
         } catch (RuntimeException e) {
             // a missing sound never breaks a match
         }

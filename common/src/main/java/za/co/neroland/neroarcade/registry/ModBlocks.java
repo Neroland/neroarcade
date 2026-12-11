@@ -6,10 +6,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 //? if >=26.4 {
-/*import net.minecraft.world.level.block.sounds.BlockSoundSets;
-*///?} else {
-import net.minecraft.world.level.block.SoundType;
-//?}
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+//?} else {
+/*import net.minecraft.world.level.block.SoundType;
+*///?}
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -39,10 +39,10 @@ public final class ModBlocks {
     public static final RegistryEntry<Block> ARCADE_CABINET = register(ArcadeIds.ARCADE_CABINET,
             key -> new ArcadeCabinetBlock(hardware(key).lightLevel(ArcadeCabinetBlock::lightOf)
                     //? if >=26.3 {
-                    /*.pushReaction(PushReaction.IMMOVEABLE)
-                    *///?} else {
-                    .pushReaction(PushReaction.BLOCK)
-                    //?}
+                    .pushReaction(PushReaction.IMMOVEABLE)
+                    //?} else {
+                    /*.pushReaction(PushReaction.BLOCK)
+                    *///?}
             ));
 
     public static final RegistryEntry<Block> GAME_BENCH = register(ArcadeIds.GAME_BENCH,
@@ -54,10 +54,10 @@ public final class ModBlocks {
     public static final RegistryEntry<Block> ARCADE_EXCHANGE = register(ArcadeIds.ARCADE_EXCHANGE,
             key -> new ArcadeExchangeBlock(hardware(key)
                     //? if >=26.3 {
-                    /*.pushReaction(PushReaction.IMMOVEABLE)
-                    *///?} else {
-                    .pushReaction(PushReaction.BLOCK)
-                    //?}
+                    .pushReaction(PushReaction.IMMOVEABLE)
+                    //?} else {
+                    /*.pushReaction(PushReaction.BLOCK)
+                    *///?}
             ));
 
     public static final RegistryEntry<Block> MARQUEE_SCREEN = register(ArcadeIds.MARQUEE_SCREEN,
@@ -69,10 +69,10 @@ public final class ModBlocks {
     public static final RegistryEntry<Block> LINK_CABLE = register(ArcadeIds.LINK_CABLE,
             key -> new LinkCableBlock(BlockBehaviour.Properties.of().setId(key).mapColor(MapColor.COLOR_CYAN)
                     //? if >=26.4 {
-                    /*.strength(0.5F).noOcclusion().sound(BlockSoundSets.WOOL)));
-                    *///?} else {
-                    .strength(0.5F).noOcclusion().sound(SoundType.WOOL)));
-                    //?}
+                    .strength(0.5F).noOcclusion().sound(BlockSoundSets.WOOL)));
+                    //?} else {
+                    /*.strength(0.5F).noOcclusion().sound(SoundType.WOOL)));
+                    *///?}
 
     private ModBlocks() {
     }
@@ -89,10 +89,10 @@ public final class ModBlocks {
                 .strength(3.0F, 6.0F)
                 .noOcclusion()
                 //? if >=26.4 {
-                /*.sound(BlockSoundSets.METAL);
-                *///?} else {
-                .sound(SoundType.METAL);
-                //?}
+                .sound(BlockSoundSets.METAL);
+                //?} else {
+                /*.sound(SoundType.METAL);
+                *///?}
     }
 
     /** Classload-forcing no-op (init step 3). */

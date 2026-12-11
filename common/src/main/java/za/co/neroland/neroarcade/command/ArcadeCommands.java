@@ -88,21 +88,21 @@ public final class ArcadeCommands {
                                 .executes(ctx -> export(ctx.getSource()))))
                 .then(Commands.literal("gallery")
                         //? if >=26.4 {
-                        /*.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
+                        .requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
                                 net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
-                        *///?} else {
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        //?}
+                        //?} else {
+                        /*.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        *///?}
                         .executes(ctx -> GalleryCommands.build(ctx.getSource()))
                         .then(Commands.literal("clear")
                                 .executes(ctx -> GalleryCommands.clear(ctx.getSource()))))
                 .then(Commands.literal("admin")
                         //? if >=26.4 {
-                        /*.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
+                        .requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
                                 net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
-                        *///?} else {
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        //?}
+                        //?} else {
+                        /*.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        *///?}
                         .then(Commands.literal("awake")
                                 .executes(ctx -> awake(ctx.getSource())))
                         .then(Commands.literal("unseat")

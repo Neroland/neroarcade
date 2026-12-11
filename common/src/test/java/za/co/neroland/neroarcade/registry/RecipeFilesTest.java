@@ -161,8 +161,8 @@ class RecipeFilesTest {
     /*@Test
     void packagedChipRecipesUseTheLegacyModelNumber() throws java.io.IOException {
         //? if <1.21 {
-        String folder = "recipes";
-        //?} else {
+        /^String folder = "recipes";
+        ^///?} else {
         String folder = "recipe";
         //?}
         for (ArcadeModule module : ModuleRegistry.all()) {
@@ -173,11 +173,11 @@ class RecipeFilesTest {
                 JsonObject recipe = JsonParser.parseReader(
                         new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
                 //? if <1.20.5 {
-                //assertEquals("neroarcade:chip_shapeless", recipe.get("type").getAsString());
-                //assertEquals(module.id().toString(), recipe.get("module").getAsString());
-                //recipe = recipe.getAsJsonObject("recipe");
-                //assertEquals("neroarcade:module_chip", recipe.getAsJsonObject("result").get("item").getAsString());
-                //?} else {
+                /^assertEquals("neroarcade:chip_shapeless", recipe.get("type").getAsString());
+                assertEquals(module.id().toString(), recipe.get("module").getAsString());
+                recipe = recipe.getAsJsonObject("recipe");
+                assertEquals("neroarcade:module_chip", recipe.getAsJsonObject("result").get("item").getAsString());
+                ^///?} else {
                 JsonObject components = recipe.getAsJsonObject("result").getAsJsonObject("components");
                 assertEquals(module.id().toString(), components.get("neroarcade:module_id").getAsString());
                 assertEquals(module.type().ordinal() + 1, components.get("minecraft:custom_model_data").getAsInt());

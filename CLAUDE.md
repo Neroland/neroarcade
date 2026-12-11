@@ -106,7 +106,7 @@ Forge on every line but 1.20.5 (no Forge release for it). Source is written for 
 ./gradlew :neoforge:26.1.2:build :neoforge:26.2:build :neoforge:26.3:build \
           :forge:26.1.2:build :forge:26.2:build :forge:26.3:build \
           :fabric:26.1.2:build :fabric:26.2:build :fabric:26.3:build
-./gradlew :fabric:26.2:ecjCheck
+./gradlew :fabric:26.4:ecjCheck
 ```
 
 The scripts apply the `za.co.neroland.*` convention plugins from

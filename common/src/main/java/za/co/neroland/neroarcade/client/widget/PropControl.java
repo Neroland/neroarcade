@@ -218,25 +218,25 @@ public class PropControl extends AbstractWidget {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
         int mouseX = g.mouseX();
         int mouseY = g.mouseY();
         float partialTick = g.partialTicks();
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-    //?}
+    *///?}
         Font font = Minecraft.getInstance().font;
         int x = getX();
         int y = getY();
         int w = getWidth();
         int h = getHeight();
         //? if >=26.4 {
-        /*boolean hot = this.active && (isHovered() || isFocused());
-        *///?} else {
-        boolean hot = this.active && isHoveredOrFocused();
-        //?}
+        boolean hot = this.active && (isHovered() || isFocused());
+        //?} else {
+        /*boolean hot = this.active && isHoveredOrFocused();
+        *///?}
         int fill = ArcadeColours.opaque(colour);
         switch (spec.kind()) {
             case INT -> {

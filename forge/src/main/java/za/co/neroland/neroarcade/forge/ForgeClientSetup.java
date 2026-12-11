@@ -4,8 +4,8 @@ import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 //? if <26.4 {
-import net.minecraftforge.client.event.EntityRenderersEvent;
-//?}
+/*import net.minecraftforge.client.event.EntityRenderersEvent;
+*///?}
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -45,7 +45,7 @@ public final class ForgeClientSetup {
     public static void init(FMLJavaModLoadingContext context) {
         ArcadeClient.init();
         //? if >=26.4 {
-        /*// 26.4: screens and block-entity renderers are client registries with no Forge register event.
+        // 26.4: screens and block-entity renderers are client registries with no Forge register event.
         FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(event -> event.enqueueWork(() -> {
             ForgeClientRegistries.screen(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             ForgeClientRegistries.screen(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
@@ -60,8 +60,8 @@ public final class ForgeClientSetup {
             ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(),
                     ctx -> new ExchangeRenderer());
         }));
-        *///?} else if >=1.21.9 {
-        FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(event -> event.enqueueWork(() -> {
+        //?} else if >=1.21.9 {
+        /*FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(event -> event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             MenuScreens.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
             MenuScreens.register(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
@@ -73,7 +73,7 @@ public final class ForgeClientSetup {
             event.registerBlockEntityRenderer(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
         });
-        //?}
+        *///?}
         //? if >=1.21.9 {
         RegisterKeyMappingsEvent.BUS.addListener(event -> {
             ArcadeKeys.all().forEach(event::register);
@@ -137,12 +137,12 @@ public final class ForgeClientSetup {
         //? if >=1.20.5 {
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post event) -> ArcadeClient.tick());
         //?} else {
-        //MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
-        //    if (event.phase == TickEvent.Phase.END) {
-        //        ArcadeClient.tick();
-        //    }
-        //});
-        //?}
+        /^MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
+            if (event.phase == TickEvent.Phase.END) {
+                ArcadeClient.tick();
+            }
+        });
+        ^///?}
         MinecraftForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) ->
                 GalleryCapture.registerClientCommands(event.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) ->

@@ -100,15 +100,15 @@ public class DuplicatorScreen extends AbstractContainerScreen<DuplicatorMenu> {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     public void extractContents(GuiGraphicsExtractor g) {
         int mouseX = g.mouseX();
         int mouseY = g.mouseY();
         float partialTick = g.partialTicks();
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-    //?}
+    *///?}
         int x = leftPos;
         int y = topPos;
         g.fill(x - 1, y - 1, x + W + 1, y + H + 1, ArcadeColours.EDGE);
@@ -140,10 +140,10 @@ public class DuplicatorScreen extends AbstractContainerScreen<DuplicatorMenu> {
             g.fill(bx, by, bx + BAR_W, by + 6, ArcadeColours.OK_TEXT);
         }
         //? if >=26.4 {
-        /*super.extractContents(g);
-        *///?} else {
-        super.extractContents(g, mouseX, mouseY, partialTick);
-        //?}
+        super.extractContents(g);
+        //?} else {
+        /*super.extractContents(g, mouseX, mouseY, partialTick);
+        *///?}
         // the result line: up to two lines at y 76 and 86, clear of the inventory at 96 (no "Inventory" label)
         Component line = statusLine();
         int colour = statusColour();
@@ -153,8 +153,8 @@ public class DuplicatorScreen extends AbstractContainerScreen<DuplicatorMenu> {
         }
         sampleProgress();
         //? if >=26.4 {
-        /*net.minecraft.world.inventory.Slot hoveredSlot = hoveredSlot(); // 26.4: the hovered slot is a SlotWidget
-        *///?}
+        net.minecraft.world.inventory.Slot hoveredSlot = hoveredSlot(); // 26.4: the hovered slot is a SlotWidget
+        //?}
         if (mouseX >= bx - 1 && mouseX <= bx + BAR_W && mouseY >= by - 1 && mouseY <= by + 6
                 && (hoveredSlot == null || !hoveredSlot.hasItem())) {
             GaugeTooltips.show(g, font, progressTooltip(), width, mouseX, mouseY);
@@ -219,20 +219,20 @@ public class DuplicatorScreen extends AbstractContainerScreen<DuplicatorMenu> {
      * use the space the "Inventory" label had (Stage 5 review F2).
      */
     //? if >=26.4 {
-    /*@Override
+    @Override
     protected void extractLabels(GuiGraphicsExtractor g) {
         int mouseX = g.mouseX();
         int mouseY = g.mouseY();
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-    //?}
+    *///?}
     }
 
     //? if >=26.4 {
-    /*private net.minecraft.world.inventory.Slot hoveredSlot() {
+    private net.minecraft.world.inventory.Slot hoveredSlot() {
         net.minecraft.client.gui.components.inventory.SlotWidget widget = getHoveredSlot();
         return widget == null ? null : widget.slot();
     }
-    *///?}
+    //?}
 }

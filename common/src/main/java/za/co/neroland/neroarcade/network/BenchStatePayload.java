@@ -107,10 +107,10 @@ public record BenchStatePayload(BlockPos bench, GameDef draft, List<BenchWarning
             }, buf -> {
                 BlockPos bench = buf.readBlockPos();
                 //? if >=1.20.2 {
-                //Tag tag = buf.readNbt(net.minecraft.nbt.NbtAccounter.create(MAX_DRAFT_NBT));
+                Tag tag = buf.readNbt(net.minecraft.nbt.NbtAccounter.create(MAX_DRAFT_NBT));
                 //?} else {
-                Tag tag = buf.readNbt(new net.minecraft.nbt.NbtAccounter(MAX_DRAFT_NBT));
-                //?}
+                /^Tag tag = buf.readNbt(new net.minecraft.nbt.NbtAccounter(MAX_DRAFT_NBT));
+                ^///?}
                 if (!(tag instanceof CompoundTag draftTag)) {
                     throw new DecoderException("Missing bench draft");
                 }

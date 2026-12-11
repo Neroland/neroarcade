@@ -5,10 +5,10 @@ The **Arena** slot decides the board: its size, its walls, and whether it scroll
 
 | Chip | What it does | Recipe (shapeless) |
 | --- | --- | --- |
-| **Grid 16** (default) | A 16 by 16 board with a wall border and optional obstacles. | Blank Chip + glass pane |
-| **Grid 32** | A 32 by 32 board with a wall border and optional obstacles. | Blank Chip + glass pane + glass pane |
-| **Ring 24** | A 24-wide tube that wraps left to right, with optional pillars. | Blank Chip + glass pane + chain |
-| **Strip 9** | A 9-wide lane that can scroll new wall gates toward the pawn. | Blank Chip + glass pane + rail |
+| **Grid 16** (default) | A 16 by 16 board with a wall border and optional obstacles. | Blank Module Chip + glass pane |
+| **Grid 32** | A 32 by 32 board with a wall border and optional obstacles. | Blank Module Chip + glass pane + glass pane |
+| **Ring 24** | A 24-wide tube that wraps left to right, with optional pillars. | Blank Module Chip + glass pane + chain |
+| **Strip 9** | A 9-wide lane that can scroll new wall gates toward the pawn. | Blank Module Chip + glass pane + rail |
 
 ## Grid 16
 

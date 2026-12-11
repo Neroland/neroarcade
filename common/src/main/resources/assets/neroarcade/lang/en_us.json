@@ -24,7 +24,7 @@
   "gui.neroarcade.menu_open_failed": "This screen could not be opened on this server. The server log has the details.",
   "item.neroarcade.blank_cartridge": "Blank Cartridge",
   "item.neroarcade.blank_cartridge.tooltip": "Put it in a Game Bench tray and save a game onto it.",
-  "item.neroarcade.blank_chip": "Blank Chip",
+  "item.neroarcade.blank_chip": "Blank Module Chip",
   "item.neroarcade.blank_chip.tooltip": "Craft it with one more item to make a module chip — each chip's recipe is in the wiki and the recipe viewer.",
   "item.neroarcade.cartridge": "Cartridge",
   "item.neroarcade.cartridge.anonymous": "by Anonymous builder",

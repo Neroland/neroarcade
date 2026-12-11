@@ -8,10 +8,10 @@ used in most NeroArcade recipes). Every recipe is also in the recipe book and in
 | Item | Recipe |
 | --- | --- |
 | **Game Bench** | Three glass panes on top; Nero Alloy, redstone, Nero Alloy in the middle; three iron ingots below. |
-| **Blank Chip** (×4) | Copper ingot, redstone, copper ingot in a row. |
-| **Module Chip** | A Blank Chip plus its slot's ingredient, plus one more item for most chips (shapeless). |
+| **Blank Module Chip** (×4) | Copper ingot, redstone, copper ingot in a row. |
+| **Module Chip** | A Blank Module Chip plus its slot's ingredient, plus one more item for most chips (shapeless). |
 
-The seven simplest chips need only the Blank Chip and the slot's ingredient: a glass pane makes **Grid 16**, Nero
+The seven simplest chips need only the Blank Module Chip and the slot's ingredient: a glass pane makes **Grid 16**, Nero
 Alloy makes **Cursor**, paper makes **Survive**, a lever makes **Four-way**, a repeater makes **Steady**, a copper
 ingot makes **Solo** and pink dye makes **Neon Void**. Each chip's full recipe is on its [Modules](Modules.md) page.
 

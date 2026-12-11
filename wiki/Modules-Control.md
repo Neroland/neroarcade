@@ -8,10 +8,10 @@ keys). Rebind them under Controls → NeroArcade. The HUD's key legend always na
 
 | Chip | What it does | Recipe (shapeless) |
 | --- | --- | --- |
-| **Four-way** (default) | Up, down, left and right to move, plus the A and B buttons. | Blank Chip + lever |
-| **One button** | One action button and one alternate; the pawn moves on its own. | Blank Chip + lever + stone button |
-| **Twin stick** | Move with the pad, aim with the stick, fire with A. | Blank Chip + lever + lever |
-| **Two-way** | Left and right (or up and down) plus two buttons. | Blank Chip + lever + rail |
+| **Four-way** (default) | Up, down, left and right to move, plus the A and B buttons. | Blank Module Chip + lever |
+| **One button** | One action button and one alternate; the pawn moves on its own. | Blank Module Chip + lever + stone button |
+| **Twin stick** | Move with the pad, aim with the stick, fire with A. | Blank Module Chip + lever + lever |
+| **Two-way** | Left and right (or up and down) plus two buttons. | Blank Module Chip + lever + rail |
 
 ## Four-way
 

@@ -29,7 +29,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   clients interpolate and predict only their own pawn.
 - **Blocks and items** (`block`, `item`, `cabinet`, `bench`, `duplicator`, `exchange`, `bus`). Arcade Cabinet
   (1 × 2), Game Bench, Cartridge Duplicator, Arcade Exchange, Link Bus, Link Cable and Marquee Screen; Cartridge,
-  Blank Cartridge, Blank Chip and one Module Chip item for every chip. A solo cabinet is a bus of one; a bus of up
+  Blank Cartridge, Blank Module Chip and one Module Chip item for every chip. A solo cabinet is a bus of one; a bus of up
   to four cabinets runs one `MatchHost` on the cabinet holding the cartridge, with sticky host and seat assignment.
 - **Leaderboards** (`board`). A top ten and personal bests per cartridge id, written only by `MatchHost.finish`,
   capped, expiring (90 days; personal bests 365) and naming a player only with consent.

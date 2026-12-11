@@ -9,10 +9,10 @@ cabinet.
 
 | Chip | What it does | Recipe (shapeless) |
 | --- | --- | --- |
-| **Solo** (default) | One player has the whole board. | Blank Chip + copper ingot |
-| **Co-op** | Two to four players share one board and, by default, one life pool. | Blank Chip + copper ingot + copper ingot |
-| **Turns** | Players take turns at one cabinet; pass the controls when told. | Blank Chip + copper ingot + clock |
-| **Versus** | Players compete on one board; last one standing or best score wins. | Blank Chip + copper ingot + iron sword |
+| **Solo** (default) | One player has the whole board. | Blank Module Chip + copper ingot |
+| **Co-op** | Two to four players share one board and, by default, one life pool. | Blank Module Chip + copper ingot + copper ingot |
+| **Turns** | Players take turns at one cabinet; pass the controls when told. | Blank Module Chip + copper ingot + clock |
+| **Versus** | Players compete on one board; last one standing or best score wins. | Blank Module Chip + copper ingot + iron sword |
 
 ## Solo
 

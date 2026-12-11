@@ -5,11 +5,11 @@ Ingredient: **paper**. [All slots](Modules.md)
 
 | Chip | What it does | HUD goal line | Recipe (shapeless) |
 | --- | --- | --- | --- |
-| **Survive** (default) | Stay alive until the clock runs out. | Survive 60 s · lives 1 | Blank Chip + paper |
-| **Clear Board** | Collect every pickup before the clock runs out. | Clear in 120 s · lives 3 | Blank Chip + paper + bone meal |
-| **Last Standing** | Last pawn alive wins; alone, survive the solo clock. | Last alive · lives 1 | Blank Chip + paper + bone |
-| **Reach Exit** | Find the exit; with a key it stays locked until every key is held. | Reach the exit · lives 3 | Blank Chip + paper + any wooden door |
-| **Score Target** | First to reach the target score wins. | Reach 100 pts · lives 3 | Blank Chip + paper + emerald |
+| **Survive** (default) | Stay alive until the clock runs out. | Survive 60 s · lives 1 | Blank Module Chip + paper |
+| **Clear Board** | Collect every pickup before the clock runs out. | Clear in 120 s · lives 3 | Blank Module Chip + paper + bone meal |
+| **Last Standing** | Last pawn alive wins; alone, survive the solo clock. | Last alive · lives 1 | Blank Module Chip + paper + bone |
+| **Reach Exit** | Find the exit; with a key it stays locked until every key is held. | Reach the exit · lives 3 | Blank Module Chip + paper + any wooden door |
+| **Score Target** | First to reach the target score wins. | Reach 100 pts · lives 3 | Blank Module Chip + paper + emerald |
 
 The HUD line shows the chip's current values. Every match also has a hard time limit set by the server
 (`runtime.maxMatchSeconds`, 10 minutes by default); a match still running then ends in a draw.

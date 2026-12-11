@@ -10,8 +10,11 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 //?}
 //? if >=1.20.5 {
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+//?}
+//? if >=1.20.5 <26.4 {
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-//?} else {
+//?}
+//? if <1.20.5 {
 /*import net.neoforged.neoforge.client.event.RegisterGuiOverlaysEvent;
 import net.neoforged.neoforge.event.TickEvent;
 *///?}
@@ -76,13 +79,12 @@ public final class NeoForgeClientSetup {
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
         });
         //?}
-        //? if >=1.20.5 {
+        //? if >=26.4 {
+        /*modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterHudLayersEvent event) -> event.registerAboveAll(
+                Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "arcade_hud"), g -> ArcadeHud.render(g)));
+        *///?} else if >=1.20.5 {
         modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
-                //? if >=26.4 {
-                /*Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "arcade_hud"), g -> ArcadeHud.render(g)));
-                *///?} else {
                 Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "arcade_hud"), (g, delta) -> ArcadeHud.render(g)));
-                //?}
         //?} else {
         /*modEventBus.addListener((RegisterGuiOverlaysEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "arcade_hud"),

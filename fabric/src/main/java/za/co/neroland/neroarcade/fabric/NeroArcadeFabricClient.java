@@ -100,7 +100,8 @@ public final class NeroArcadeFabricClient implements ClientModInitializer {
                 za.co.neroland.neroarcade.registry.ModItems.BLANK_CHIP.get());
         *///?}
         // A new session starts from a clean client mirror.
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ArcadeNetwork.clearClientCaches());
+        // The event fires on the network thread; screen textures may only be freed on the render thread.
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(ArcadeNetwork::clearClientCaches));
     }
     //? if >=26.4 {
 

@@ -1,0 +1,24 @@
+{
+  "prefix": "neroarcade",
+  "origin": { "pos": [0.5, 200.0, 0.5], "yaw": 180.0, "pitch": 0.0 },
+  "setup": [
+    "gamerule advance_time false",
+    "gamerule advance_weather false",
+    "time set midnight",
+    "weather clear",
+    "wait 10",
+    "/neroarcade gallery",
+    "wait 120",
+    "kill @e[type=minecraft:item,distance=..64]"
+  ],
+  "shots": [
+    { "slug": "arcade_hall", "camera": [0.5, 201.78, 1.5], "yaw": 180.0, "pitch": 4.5, "settleTicks": 120 },
+    { "slug": "west_row", "camera": [2.5, 201.38, -6.5], "yaw": 130.6, "pitch": 6.0, "settleTicks": 100 },
+    { "slug": "cabinet_screens", "camera": [-2.0, 201.28, -9.5], "yaw": 90.0, "pitch": 8.0, "settleTicks": 120 },
+    { "slug": "east_row", "camera": [-1.5, 201.38, -6.5], "yaw": -130.6, "pitch": 6.0, "settleTicks": 100 },
+    { "slug": "link_row_marquee", "camera": [2.5, 201.78, -24.5], "yaw": 163.3, "pitch": 2.0, "settleTicks": 120 },
+    { "slug": "workshop_dais", "camera": [-1.5, 201.98, -25.0], "yaw": 135.0, "pitch": 10.5, "settleTicks": 80 },
+    { "slug": "exchange_screen", "camera": [-2.5, 201.0, -28.5], "yaw": 90.0, "pitch": 0.0, "open": [-5, 202, -29], "screenTicks": 30 },
+    { "slug": "hall_from_back", "camera": [0.5, 202.98, -26.0], "yaw": 0.0, "pitch": 8.0, "settleTicks": 100 }
+  ]
+}

@@ -71,7 +71,7 @@ Optional, each detected at start-up; NeroArcade is complete without them:
 
 ## Supported cells
 
-57 cells, each a Stonecutter node `:<loader>:<mc>`, for `<loader>` in `neoforge`, `forge`, `fabric`:
+60 cells, each a Stonecutter node `:<loader>:<mc>`, for `<loader>` in `neoforge`, `forge`, `fabric`:
 
 | Line | Cells |
 | --- | --- |

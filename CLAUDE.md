@@ -5,7 +5,7 @@
 NeroArcade is a Minecraft mod for building, playing and sharing mini games inside Minecraft. It is part of
 the Neroland mod family and is built on **Neroland Core**.
 
-**Status: 0.10.0 (`mod_version`; Core pin 1.37.2).** 0.10.0 adds `demo/NeroArcadeDemoModule`, the exhibit for Core's
+**Status: 0.10.0 (`mod_version`; Core pin 1.37.3).** 0.10.0 adds `demo/NeroArcadeDemoModule`, the exhibit for Core's
 Nero Mods Demo world (`>=26.3` only; it places the gallery's link row through `GalleryCommands.placeLinkRow` and uses only
 shipped cartridges, so a changed `GalleryLayout` link row changes the exhibit; check it with `:fabric:26.4.1:captureDemo`,
 shots in `demo_shots.json`, images in `art/demo/`).

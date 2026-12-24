@@ -1,0 +1,16 @@
+{
+  "demo.neroarcade.name": "NeroArcade",
+  "demo.neroarcade.guide.1": "Build mini games from chips and play them",
+  "demo.neroarcade.guide.2": "Sit at any cabinet with an empty hand",
+  "demo.neroarcade.guide.3": "The screens show recorded demos until you do",
+  "demo.neroarcade.link.title": "Linked cabinets",
+  "demo.neroarcade.link.try": "Take a seat, press ready and wait for a rival",
+  "demo.neroarcade.cabinets.title": "Arcade Cabinets",
+  "demo.neroarcade.cabinets.try": "Right-click one with an empty hand to play",
+  "demo.neroarcade.bench.title": "Game Bench",
+  "demo.neroarcade.bench.try": "Open it, swap a chip and press Test play",
+  "demo.neroarcade.duplicator.title": "Cartridge Duplicator",
+  "demo.neroarcade.duplicator.try": "Open it and press Copy",
+  "demo.neroarcade.exchange.title": "Arcade Exchange",
+  "demo.neroarcade.exchange.try": "Open it and download a game"
+}

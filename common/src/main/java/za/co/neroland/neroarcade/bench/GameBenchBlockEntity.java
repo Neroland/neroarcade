@@ -168,7 +168,7 @@ public class GameBenchBlockEntity extends BlockEntity implements MenuProvider, S
     }
 
     /** Puts LOAD-materialised chips into the rack without the per-slot change clearing the draft's values. */
-    void materialise(BenchDraft loaded, Player player) {
+    void materialise(BenchDraft loaded, @Nullable Player player) {
         muted = true;
         try {
             int ghosts = 0;
@@ -193,6 +193,19 @@ public class GameBenchBlockEntity extends BlockEntity implements MenuProvider, S
             muted = false;
         }
         markDirty();
+    }
+
+    /**
+     * A demo exhibit's bench: {@code def} in an empty rack exactly as LOAD would put it there, with no player involved.
+     *
+     * @return false when the rack already holds a chip (nothing changes)
+     */
+    public boolean showcaseLoad(GameDef def) {
+        if (rackMask() != 0) {
+            return false;
+        }
+        materialise(BenchDraft.fromGameDef(def), null);
+        return true;
     }
 
     /** CLEAR_SLOT: removes a ghost chip (a real chip is taken out by hand). */

@@ -101,6 +101,9 @@ public final class NeroArcadeCommon {
         //    hooks and other Core progression listeners join this slot later.
         ArcadeServer.init();
         QuestHooks.init();
+        // Nero Mods Demo: NeroArcade's exhibit in Core's demo world. Core's demo worlds exist on Minecraft 26.3 and newer.
+        //? if >=26.3
+        za.co.neroland.neroarcade.demo.NeroArcadeDemoModule.register();
 
         // 8. The NeroLink module (007) goes LAST and swallows its own failures (RuntimeException | LinkageError,
         //    one warning) — a broken companion integration must never take the mod down with it.

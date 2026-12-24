@@ -5,7 +5,7 @@ Player- and server-owner documentation for **NeroArcade**, part of the Neroland 
 
 Fabric supports Minecraft 1.20 through 1.20.6. Forge supports 1.20 through 1.20.4 and 1.20.6.
 NeoForge supports 1.20.2 through 1.20.6. Legacy NeoForge 1.20.1 uses the Forge jar. Use Neroland
-Core 1.30.0 or newer (below 2.0), Java 17 through 1.20.4, and Java 21 for 1.20.5 and 1.20.6. Minecraft 26.4 is
+Core 1.37.3 or newer (below 2.0), Java 17 through 1.20.4, and Java 21 for 1.20.5 and 1.20.6. Minecraft 26.4 is
 supported on NeoForge, Fabric and Forge.
 
 NeroArcade lets you make mini games inside Minecraft and play them with friends. A game is built from **module
@@ -18,8 +18,8 @@ Cartridges hold a game, not a program, so they are safe to share: copy them at a
 and download them at an **Arcade Exchange**, and remix someone else's game at your own bench. Join cabinets with a
 **Link Bus** to play versus or co-op, and watch the scores on a **Marquee Screen**.
 
-> **Status:** version `0.1.0-beta.1`, a beta. Everything below is built and tested in code; it has not yet had its
-> first full run in a live game.
+> **Version `0.10.0`.** What each release added is in the
+> [changelog](https://github.com/Neroland/neroarcade/blob/main/CHANGELOG.md).
 
 Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 
@@ -33,6 +33,7 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - [Cartridges and Sharing](Cartridges-and-Sharing.md) — save, copy, publish, download, remix, and credit
 - [Multiplayer and the Link Bus](Multiplayer-and-the-Link-Bus.md) — linked cabinets, versus, co-op, turns
 - [Leaderboards](Leaderboards.md) — top tens, personal bests, and who is named
+- [Demo World](Demo-World.md) — walk through a ready-built, playable arcade from the Singleplayer menu
 - [Gallery](Gallery.md) — the showcase hall and the screenshot tool
 - [Colony Arcade Hall](Colony-Arcade-Hall.md) — the Arcade Hall a NeroColonies colony can build, and its morale bonus
 - [Create Compatibility](Create-Compatibility.md) — which blocks Create's contraptions leave in place, and why

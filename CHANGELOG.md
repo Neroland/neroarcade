@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-24
+
+### Added
+
+- A NeroArcade exhibit in Neroland Core's demo world (Singleplayer, Nero Mods Demo) on Minecraft 26.3 and newer: four
+  linked cabinets under a Marquee Screen, three solo cabinets, a Game Bench with a game in its rack, a loaded Cartridge
+  Duplicator and an Arcade Exchange with the sixteen example games, each with a short sign.
+
+### Changed
+
+- Requires Neroland Core 1.37.2.
+- Builds against NeroEconomy 0.14.0.
+- Updated NeoForge, Forge and Fabric API to their latest builds.
+- Crash reports name two tags differently (mc_side and build), because Sentry reserves the old names.
+
+### Fixed
+
+- The creative inventory no longer crashes when a Forge client joins a server without NeroArcade.
+
 ## [0.9.0] - 2026-12-20
 
 ### Added

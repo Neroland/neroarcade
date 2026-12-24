@@ -2,6 +2,8 @@ package za.co.neroland.neroarcade.registry;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import net.minecraft.core.registries.Registries;
@@ -9,6 +11,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+
+import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
@@ -41,18 +45,53 @@ public final class ModCreativeTab {
     public static final RegistryEntry<CreativeModeTab> NEROARCADE = TABS.register("neroarcade",
             key -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                     .title(Component.translatable("itemGroup.neroarcade"))
-                    .icon(() -> new ItemStack(ModItems.CARTRIDGE.get()))
+                    .icon(() -> {
+                        ItemLike icon = resolve(ModItems.CARTRIDGE);
+                        return icon != null ? new ItemStack(icon) : ItemStack.EMPTY;
+                    })
                     .displayItems((params, output) -> {
-                        CONTENTS.forEach(s -> output.accept(s.get()));
+                        CONTENTS.forEach(s -> accept(output::accept, s));
                         for (ModuleType type : ModuleType.values()) {
                             for (ArcadeModule module : ModuleRegistry.byType(type)) {
-                                output.accept(ModuleChips.stackFor(module));
+                                ItemStack chip = resolve(() -> ModuleChips.stackFor(module));
+                                if (chip != null) {
+                                    output.accept(chip);
+                                }
                             }
                         }
                     })
                     .build());
 
     private ModCreativeTab() {
+    }
+
+    /** Logs the "unbound entry skipped" warning once per session, not once per item. */
+    private static final AtomicBoolean UNBOUND_LOGGED = new AtomicBoolean();
+
+    /**
+     * Resolves a tab entry, or returns {@code null} when its registry object is not bound. On Forge a client that
+     * joins a server without NeroArcade has every NeroArcade id removed by registry sync, so
+     * {@code RegistryObject.get()} throws when the tab is built. Skip the entry instead of crashing the creative
+     * inventory.
+     */
+    private static <T> @Nullable T resolve(Supplier<? extends T> supplier) {
+        try {
+            return supplier.get();
+        } catch (RuntimeException e) {
+            if (UNBOUND_LOGGED.compareAndSet(false, true)) {
+                NeroArcadeCommon.LOGGER.warn("[NeroArcade] Skipping creative-tab entries that are not registered in"
+                        + " this session (is the server running without NeroArcade?)");
+            }
+            return null;
+        }
+    }
+
+    /** Adds one entry, or skips it when it is not bound. */
+    private static void accept(Consumer<ItemLike> output, Supplier<? extends ItemLike> entry) {
+        ItemLike item = resolve(entry);
+        if (item != null) {
+            output.accept(item);
+        }
     }
 
     /** Append an item to the NeroArcade tab. Call during common init, before tabs are built. */

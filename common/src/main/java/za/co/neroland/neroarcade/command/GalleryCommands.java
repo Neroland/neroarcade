@@ -239,6 +239,27 @@ public final class GalleryCommands {
         return out;
     }
 
+    /**
+     * The gallery's running link row on its own, for the Nero Mods Demo exhibit: the cables, hub, four cabinets and
+     * marquee at their {@link GalleryLayout} offsets from {@code origin}, with the row's cartridge inserted. Nothing is
+     * recorded in {@link GalleryStore}, so {@code /neroarcade gallery clear} never touches it.
+     */
+    public static void placeLinkRow(ServerLevel level, BlockPos origin) {
+        List<BlockPos> row = buildLinkRow(new Recorder(level, origin));
+        ShippedReplays.bySlug(GalleryLayout.LINK_CARTRIDGE)
+                .ifPresent(replay -> insert(level, row.get(GalleryLayout.LINK_HOST), replay.gameDef()));
+    }
+
+    /**
+     * One cabinet with a shipped example cartridge in it, its lower half at {@code lower}.
+     *
+     * @return false when there is no such cartridge or it could not be inserted
+     */
+    public static boolean placeShowcaseCabinet(ServerLevel level, BlockPos lower, Facing facing, String slug) {
+        placeCabinet(new Recorder(level, lower), new Offset(0, 0, 0), facing);
+        return ShippedReplays.bySlug(slug).map(replay -> insert(level, lower, replay.gameDef())).orElse(false);
+    }
+
     private static BlockState cable(Cable c) {
         return ModBlocks.LINK_CABLE.get().defaultBlockState()
                 .setValue(ArcadeBlockProperties.NORTH, c.north())

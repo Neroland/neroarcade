@@ -1,58 +1,58 @@
-[![NeroLink App](https://img.shields.io/badge/NeroLink_App-Available_Now-60d4e8?style=for-the-badge)](https://nerolandmc.net/nerolink/) [![Explore the Neroland ecosystem](https://img.shields.io/badge/Explore-The_Neroland_Ecosystem-1a5a6c?style=for-the-badge)](https://nerolandmc.net/ecosystem/)
-
-> 📱 **The NeroLink App — your Neroland world on your phone.** Check energy, alerts and machines live, claim quest rewards and search your storage without logging in. **[Get the app at nerolandmc.net →](https://nerolandmc.net/nerolink/)**
->
-> 🌌 **Explore the Neroland ecosystem.** See how NeroArcade fits together with the rest of the Nero mods — every mod, wiki and changelog in one place. **[View the ecosystem at nerolandmc.net →](https://nerolandmc.net/ecosystem/)** · [NeroArcade on the website](https://nerolandmc.net/mods/neroarcade/)
-
----
-
 # NeroArcade
 
-**Build a mini game from chips, save it to a cartridge, and play it on an arcade cabinet your whole base can watch.**
+**Build your own video game at a workbench, put it in a cabinet, and challenge your friends to beat your score.** NeroArcade is a Minecraft arcade and mini games mod where every game is made by a player, with no code and no command blocks.
 
-NeroArcade is the **mini-game construction kit** of the Neroland ecosystem. A game is ten **module chips** — the board, what you steer, how you win, what threatens you, what you collect, the controls, the speed, one twist, how many play, and the look. Slot them into a **Game Bench**, test-play, save to a **Cartridge**, and slide it into an **Arcade Cabinet**. Swap one chip and you have a different game. Cartridges hold a game, not a program, so they are safe to copy, publish, download and remix — and cabinets joined by a **Link Bus** play versus and co-op on one shared match.
+![A long hall of glowing arcade cabinets, each running a different game](https://raw.githubusercontent.com/Neroland/neroarcade/main/art/gallery/neroarcade_gallery_01_arcade_hall.png)
 
-Built on **Neroland Core**, so it shares the ecosystem's config framework, materials, progression milestones and the one data-erasure hook every Nero mod answers to.
+Making a game is like filling a crafting grid. Pick an arena, a character, a goal and something nasty to dodge. The preview starts playing as you swap parts, so you find the fun by fiddling.
 
----
+## Why you'll want it
 
-## What it adds
+- 🕹️ **Make a game in minutes.** Mix 43 module chips across arenas, characters, rules, hazards, pickups and themes. Chips are never used up, so experiment freely.
+- 👾 **Play it for real.** Sit at a cabinet and your keyboard becomes the controls. Anyone nearby can watch the screen.
+- 🔗 **Link up to four cabinets.** Run cables between them for co-op or versus. No friends online? A computer opponent steps in.
+- 📺 **Put the scores up in lights.** A Marquee Screen up to four blocks wide shows the live match and the top ten.
+- 🥇 **Chase the record.** Every game keeps a top ten and your personal best.
+- 💾 **Share your hits.** Publish at the Arcade Exchange, download what others made, give hearts, and remix the ones you love.
 
-1. **Game Bench & module chips.** Ten fixed slots — Arena, Pawn, Rule, Hazard, Pickup, Control, Pace, Modifier, Multiplayer and Theme — one chip each, up to three in Hazard and Pickup. **43 chips** ship, each with typed settings (whole numbers, switches, short choices — never free text). The bench previews as you tweak, test-plays before you save, and flags odd-but-legal combinations with a friendly warning. Chips are crafted from Blank Module Chips and are never used up.
-2. **Cartridges.** A saved game: title, chips, settings, an id, a revision and its remix lineage. Re-save your own cartridge to update it in place; every cartridge — from a bench, the Exchange or the companion app — passes the same fail-closed check, so unknown chips or out-of-range settings are refused with the reason, never silently dropped.
-3. **Arcade Cabinets.** A 1 × 2 cabinet with a 64 × 64 screen that everyone within 32 blocks in front of it can watch, an attract loop that shows the high scores while idle, and a seated HUD. Matches run on the server at a fixed 20 Hz and are fully deterministic, so the same game, seed and inputs always replay the same way.
-4. **Link Bus multiplayer.** Run Link Cables from a Link Bus to up to four cabinets and they play **one** game, hosted by the cabinet holding the cartridge — versus, co-op, or hot-seat turns at a single cabinet. A Versus game with one player brings in a computer opponent. A **Marquee Screen** on the bus shows the live match for spectators and rolls the top ten between games.
-5. **Cartridge Duplicator & Arcade Exchange.** Copy any cartridge at the Duplicator. Publish, unpublish, download and heart games at the Exchange kiosk — every game published on the server, most hearted first. A remix is just a bench save of someone else's game: a new game with its own board that remembers the original.
-6. **Leaderboards.** A top ten and personal bests per game, written only by the cabinet running the match — nothing a game client sends can post a score. Copies and downloads share a board; remixes start fresh. Check any board with `/neroarcade top`.
-7. **Sixteen example games and a Gallery.** Serpent Garden, Vault Run, Paddle Duel and more ship as examples, and `/neroarcade gallery` builds a showcase hall of every chip running recorded demos.
+![Four linked cabinets beneath a big marquee scoreboard](https://raw.githubusercontent.com/Neroland/neroarcade/main/art/gallery/neroarcade_gallery_05_link_row_marquee.png)
 
-## Privacy (POPIA / GDPR)
+## Your first hour
 
-NeroArcade keeps as little as it can, and **never shows a player's name unless that player opts in**. A server stores your player UUID as the author of games you save (never displayed or sent to other players), your top-ten rows and personal bests (90 days and one year by default, never more than a year), the Exchange listings you publish, drafts you import from the companion app (30 days), and whether you turned credit on. Credit is **off by default** — `/neroarcade privacy credit on|off` — and turning it off removes your name from every board, listing and draft at once. There is **no play history**, no inputs kept after a match, no chat, no positions and no IP addresses. Get a copy with `/neroarcade privacy export`; erase everything with Neroland Core's `/neroland data eraseme`, which clears your NeroArcade data alongside every other Neroland mod. (Cartridges that are already items in chests or other players' inventories are beyond a server's reach — which is why credit is opt-in.)
+1. Craft a **Game Bench** from iron, Nero Alloy, redstone and glass panes, and **Blank Module Chips** from copper and redstone.
+2. Turn blanks into parts with one everyday item each. A glass pane makes an arena and a lever makes four-way controls. Slots you leave empty get a sensible default.
+3. Slot your chips in, watch the preview, and press **TEST PLAY**.
+4. Craft a **Blank Cartridge** and save your game onto it.
+5. Craft an **Arcade Cabinet**, use the cartridge on it, then right-click with an empty hand to sit down and play. Esc gets you out.
 
-> **Telemetry notice:** NeroArcade contains opt-out, anonymous crash reporting via Sentry (EU servers) — **on by default.** A report carries only the stack trace of an error in NeroArcade code, the mod/game/loader/Java versions and the list of loaded mod ids — never IPs, usernames, UUIDs, world data or chat. Opt out any time by setting `telemetryEnabled=false` in `config/neroarcade.properties`. Full details: [PRIVACY.md](https://github.com/Neroland/neroarcade/blob/main/PRIVACY.md).
+## Even better together
 
-## Why it fits the ecosystem
+All of these are optional:
 
-- 🧩 **Built on Neroland Core** — one config framework, shared materials (chips and blocks are crafted with Nero Alloy), Core progression milestones, and Core's shared per-player erasure hook. NeroArcade ships in its own creative tab.
-- 📱 **NeroLink module** — browse your library, drafts and leaderboards in the companion app, export and import cartridges as files, and opt in to "Record beaten" and download-digest notifications that never say who beat you or where.
-- 🤝 **Interoperates, never hard-depends** — **NeroEconomy** (optional coin-op seats and paid downloads, off by default), **NeroQuests** (an "Insert Coin" chapter shipped as data) and **NeroLink** are all optional and detected at start-up.
-- 🧱 **Cross-loader** — NeoForge, Forge and Fabric on Minecraft **26.1.2**, **26.2** and **26.3**.
+- **[NeroEvents](https://www.curseforge.com/minecraft/mc-mods/neroevents)** sends supply drops and wrecks that can carry the Nero Alloy your benches and cabinets need.
+- **[NeroEconomy](https://www.curseforge.com/minecraft/mc-mods/neroeconomy)** lets the server charge coins per play and pay builders when their games are downloaded. Both are the server's choice.
+- **[NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests)** adds Insert Coin, a quest chapter that walks you from first chip to busy arcade.
+- **[NeroColonies](https://www.curseforge.com/minecraft/mc-mods/nerocolonies)** can build an Arcade Hall that lifts your colony's morale.
+- **[NeroTrophies](https://www.curseforge.com/minecraft/mc-mods/nerotrophies)** hands you real trophies for your arcade firsts.
 
-## Requirements & compatibility
+## Good to know
 
-- **Requires [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/nerolandcore) 1.15.0 or newer** — install it alongside NeroArcade (it loads first).
-- Optional: **NeroEconomy** 0.4.0-beta.1+, **NeroLink** 1.0.0+ (1.1.0 for rich notification text) and **NeroQuests**. NeroArcade is complete without them.
-- **Modpacks are allowed and encouraged** — any platform, no need to ask. Use the official files and credit *NeroArcade by Neroland* with links to the [CurseForge page](https://www.curseforge.com/minecraft/mc-mods/neroarcade) and the [GitHub repository](https://github.com/Neroland/neroarcade). Full terms: [LICENSE](https://github.com/Neroland/neroarcade/blob/main/LICENSE).
+- **Minecraft 1.20 to 26.4.1** on NeoForge (1.20.2 and up), Forge (every version except 1.20.5) and Fabric.
+- **Required:** [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core), plus Fabric API on Fabric.
+- **You need Nero Alloy.** Neroland Core has the metal but no way to make it from scratch, so add a mod that supplies it, such as NeroEvents or [Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace), where you can grind it out of meteor rock.
+- **Multiplayer:** install it on the server and every client. The server runs every match and records every score. Server owners can limit or switch off the Exchange.
+- **See it working:** creative operators can run `/neroarcade gallery` for a hall of 43 cabinets, one for each chip. Nobody else may be close by when you build it.
+- **Modpacks are welcome.** No need to ask, just credit "NeroArcade by Neroland" and link this page and the [GitHub repository](https://github.com/Neroland/neroarcade).
 
 ## Links
 
-- 📖 **[Wiki](https://github.com/Neroland/neroarcade/wiki)** — getting started, every chip and its settings, worked example games, sharing, multiplayer, commands and every config key.
-- 💬 **[Discord](https://discord.gg/ArPXvYUzJG)** — chat, help, and sneak peeks.
-- 🐞 **[Issues](https://github.com/Neroland/neroarcade/issues)** — bug reports and feature requests.
-- 🗒️ **[Changelog](https://github.com/Neroland/neroarcade/blob/main/CHANGELOG.md)**
-- 🟢 **[Also on Modrinth](https://modrinth.com/mod/neroarcade)**
+- [NeroArcade on nerolandmc.net](https://nerolandmc.net/mods/neroarcade/)
+- [Wiki](https://github.com/Neroland/neroarcade/wiki)
+- [Discord](https://discord.gg/ArPXvYUzJG)
+- [Issues](https://github.com/Neroland/neroarcade/issues)
+- [Changelog](https://github.com/Neroland/neroarcade/blob/main/CHANGELOG.md)
+- [NeroLink app](https://nerolandmc.net/nerolink/): browse the game library and leaderboards, and save or load your games as files.
 
----
+**Privacy:** NeroArcade sends anonymous crash reports: the error, mod, game, loader, Java and system versions, and the list of loaded mods, never your name, IP or games. Turn them off with `telemetryEnabled=false` in `config/neroarcade.properties`. Your player ID is stored with the games you make, your drafts, listings and scores. Your name appears only if you run `/neroarcade privacy credit on`. `/neroarcade privacy export` shows your data and `/neroland data eraseme` erases it from the server's records, though cartridges already made stay in the world. Details: [PRIVACY.md](https://github.com/Neroland/neroarcade/blob/main/PRIVACY.md).
 
 *Created by Neroland. The project logo was made with the help of AI image tools; in-game art is generated by the project's own tooling and refined by hand.*

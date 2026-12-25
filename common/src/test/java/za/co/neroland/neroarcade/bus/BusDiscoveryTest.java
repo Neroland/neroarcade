@@ -43,13 +43,14 @@ class BusDiscoveryTest {
     }
 
     @Test
-    void sixteenCablesAreWalkedTheSeventeenthIsNot() {
-        World w = line(20);
-        w.put(16, 65, 0, BusNode.CABINET); // beside cable 16: reached
-        w.put(17, 65, 0, BusNode.CABINET); // beside cable 17: not reached
+    void cablesAreWalkedUpToTheLimitAndNoFurther() {
+        int last = BusTopology.MAX_CABLES;
+        World w = line(last + 4);
+        w.put(last, 65, 0, BusNode.CABINET); // beside the last cable: reached
+        w.put(last + 1, 65, 0, BusNode.CABINET); // beside the one after it: not reached
         BusTopology t = BusTopology.discover(w, HUB, pos -> false);
         assertEquals(BusTopology.MAX_CABLES, t.cables().size());
-        assertEquals(List.of(new BlockPos(16, 65, 0)), t.cabinets());
+        assertEquals(List.of(new BlockPos(last, 65, 0)), t.cabinets());
     }
 
     @Test
@@ -62,6 +63,24 @@ class BusDiscoveryTest {
         assertEquals(BusTopology.MAX_CABINETS, t.cabinets().size());
         assertEquals(List.of(new BlockPos(5, 65, 0)), t.overflow());
         assertEquals(0, t.indexOf(new BlockPos(1, 65, 0)), "discovery order is the seat order");
+    }
+
+    @Test
+    void padsAreSeatsAndABusHasOneProjectorAndOneDesk() {
+        World w = line(6);
+        w.put(1, 65, 0, BusNode.CABINET);
+        w.put(2, 65, 0, BusNode.PAD);
+        w.put(3, 65, 0, BusNode.PROJECTOR);
+        w.put(4, 65, 0, BusNode.PROJECTOR);
+        w.put(5, 65, 0, BusNode.DESK);
+        w.put(6, 65, 0, BusNode.DESK);
+        BusTopology t = BusTopology.discover(w, HUB, pos -> false);
+        assertEquals(List.of(new BlockPos(1, 65, 0), new BlockPos(2, 65, 0)), t.cabinets());
+        assertEquals(List.of(new BlockPos(3, 65, 0)), t.projectors());
+        assertEquals(List.of(new BlockPos(5, 65, 0)), t.desks());
+        assertTrue(t.members().contains(BlockPos.asLong(3, 65, 0)) && t.members().contains(BlockPos.asLong(5, 65, 0)));
+        BusTopology taken = BusTopology.discover(w, HUB, pos -> pos == BlockPos.asLong(3, 65, 0));
+        assertEquals(List.of(new BlockPos(4, 65, 0)), taken.projectors(), "another bus holds the first");
     }
 
     @Test

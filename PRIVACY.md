@@ -42,6 +42,9 @@ cartridges held by other players or stored in the world.** The mitigation is tha
 default, so a cartridge carries your name only if you chose that; the UUID on it is never displayed or sent to other
 players.
 
+A **Champion's Cup** is an item or block too. It carries the name of the game and, **only if the winner had credit on**,
+their name; never a UUID. Anyone holding it can wipe the name (sneak-use). Erasure cannot reach it, for the same reason.
+
 The same applies to these **places in the world save (block data)** that can hold a cartridge or its author:
 
 | Block | What it keeps | Reached by erasure? |
@@ -57,6 +60,14 @@ When you sit at a cabinet (or test a game at a bench), the server remembers **wh
 only**. It is never written to disk, exported or logged, and is forgotten when you leave the seat, walk away, log out
 or the server stops. Your inputs drive the match while it runs and are discarded with it. An erasure request
 unseats you straight away, and a match you were in records nothing for you when it ends.
+
+An **Arena Pad** is a seat too: while you hold it, the server reads where you stand on the arena each tick to steer your
+figure, and keeps none of it.
+
+**Tournaments** are memory only as well. While one runs, its desk holds the player UUIDs of the entrants and the
+organiser; nothing is written to disk, exported or logged, and it is gone when the tournament ends or the server stops.
+Screens show entrant numbers, never names, and the companion app shows you only your own entry. An erasure request takes
+you out of a running tournament.
 
 Other short-lived, memory-only lists hold player UUIDs for the current session and are never saved: per-player rate
 limits at the Game Bench and the kiosk, who hearted which listing this session, which nearby players were last sent a
@@ -110,7 +121,8 @@ can see: at most `privacy.draftsPerPlayer` (8), each deleted **30 days** after i
 
 If a server installs NeroEconomy and turns on `economy.coinOp` (off by default), a cabinet seat costs a few credits
 and a download may pay the author a cut. NeroArcade passes only the player UUIDs involved to NeroEconomy for the
-payment and records nothing about it itself; an author whose data was erased is never paid.
+payment and records nothing about it itself. The same goes for a tournament's prize pot (off by default), which the
+organiser pays to the winner; an author whose data was erased is never paid.
 
 ### What NeroArcade does not store
 
@@ -118,7 +130,7 @@ payment and records nothing about it itself; an author whose data was erased is 
 - no inputs after the match, no replays of real players' matches (the attract-mode demos are recordings shipped with
   the mod);
 - no chat (titles pass the server's own chat filter and are stored only as the title);
-- no positions of players, no IP addresses, no names unless you opted in.
+- no stored positions of players, no IP addresses, no names unless you opted in.
 
 ## Legal basis
 

@@ -16,6 +16,13 @@ public final class ArcadeIds {
     public static final String LINK_BUS = "link_bus";
     public static final String LINK_CABLE = "link_cable";
 
+    public static final String HOLO_PROJECTOR = "holo_projector";
+    public static final String ARENA_PAD = "arena_pad";
+    public static final String TOURNAMENT_DESK = "tournament_desk";
+    public static final String CHAMPIONS_CUP = "champions_cup";
+    public static final String CHAMPIONS_CUP_SILVER = "champions_cup_silver";
+    public static final String CHAMPIONS_CUP_BRONZE = "champions_cup_bronze";
+
     public static final String MODULE_CHIP = "module_chip";
     public static final String CARTRIDGE = "cartridge";
     public static final String BLANK_CARTRIDGE = "blank_cartridge";
@@ -23,11 +30,13 @@ public final class ArcadeIds {
 
     /** Every block, in creative-tab order. Each has a block item of the same name. */
     public static final List<String> BLOCKS = List.of(ARCADE_CABINET, GAME_BENCH, CARTRIDGE_DUPLICATOR,
-            ARCADE_EXCHANGE, MARQUEE_SCREEN, LINK_BUS, LINK_CABLE);
+            ARCADE_EXCHANGE, MARQUEE_SCREEN, LINK_BUS, LINK_CABLE, HOLO_PROJECTOR, ARENA_PAD, TOURNAMENT_DESK,
+            CHAMPIONS_CUP, CHAMPIONS_CUP_SILVER, CHAMPIONS_CUP_BRONZE);
 
     /** Every item, block items included. */
     public static final List<String> ITEMS = List.of(ARCADE_CABINET, GAME_BENCH, CARTRIDGE_DUPLICATOR,
-            ARCADE_EXCHANGE, MARQUEE_SCREEN, LINK_BUS, LINK_CABLE, MODULE_CHIP, CARTRIDGE, BLANK_CARTRIDGE,
+            ARCADE_EXCHANGE, MARQUEE_SCREEN, LINK_BUS, LINK_CABLE, HOLO_PROJECTOR, ARENA_PAD, TOURNAMENT_DESK,
+            CHAMPIONS_CUP, CHAMPIONS_CUP_SILVER, CHAMPIONS_CUP_BRONZE, MODULE_CHIP, CARTRIDGE, BLANK_CARTRIDGE,
             BLANK_CHIP);
 
     /** Sound event keys ({@code sounds.json}); registered as {@code neroarcade:<key>}. */
@@ -40,7 +49,7 @@ public final class ArcadeIds {
             "theme.terminal_green.start", "theme.terminal_green.loop", "theme.terminal_green.end");
 
     /** Data component paths. */
-    public static final List<String> COMPONENTS = List.of("module_id", "game_def");
+    public static final List<String> COMPONENTS = List.of("module_id", "game_def", "cup_engraving");
 
     private ArcadeIds() {
     }

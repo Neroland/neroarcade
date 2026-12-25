@@ -46,14 +46,20 @@ public final class ArcadeBlockProperties {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     /** Block path → the properties that block declares, in declaration order. */
-    public static final Map<String, List<Property<?>>> BY_BLOCK = Map.of(
-            "arcade_cabinet", List.of(FACING, HALF, STATUS, PAD, BTN_A, BTN_B, CARTRIDGE, LINKED),
-            "game_bench", List.of(FACING, CARTRIDGE, EDITING),
-            "cartridge_duplicator", List.of(FACING, COPYING, ORIGINAL, BLANK),
-            "arcade_exchange", List.of(FACING, HALF),
-            "marquee_screen", List.of(FACING, SCALE),
-            "link_bus", List.of(FACING),
-            "link_cable", List.of(NORTH, SOUTH, EAST, WEST, UP, DOWN, ACTIVE));
+    public static final Map<String, List<Property<?>>> BY_BLOCK = Map.ofEntries(
+            Map.entry("arcade_cabinet", List.of(FACING, HALF, STATUS, PAD, BTN_A, BTN_B, CARTRIDGE, LINKED)),
+            Map.entry("game_bench", List.of(FACING, CARTRIDGE, EDITING)),
+            Map.entry("cartridge_duplicator", List.of(FACING, COPYING, ORIGINAL, BLANK)),
+            Map.entry("arcade_exchange", List.of(FACING, HALF)),
+            Map.entry("marquee_screen", List.of(FACING, SCALE)),
+            Map.entry("link_bus", List.of(FACING)),
+            Map.entry("link_cable", List.of(NORTH, SOUTH, EAST, WEST, UP, DOWN, ACTIVE)),
+            Map.entry("holo_projector", List.of(FACING, ACTIVE)),
+            Map.entry("arena_pad", List.of(FACING, LINKED, ACTIVE)),
+            Map.entry("tournament_desk", List.of(FACING, ACTIVE)),
+            Map.entry("champions_cup", List.of(FACING)),
+            Map.entry("champions_cup_silver", List.of(FACING)),
+            Map.entry("champions_cup_bronze", List.of(FACING)));
 
     private ArcadeBlockProperties() {
     }

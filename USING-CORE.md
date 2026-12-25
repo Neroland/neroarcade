@@ -29,12 +29,14 @@ from:
 |----------|----------|
 | `config.ConfigSchema` / `ConfigManager` / `ConfigValue` | `config/neroarcade.properties`: every key, its range and whether it is server-authoritative (synced to clients on join) or client-local |
 | `registry.RegistrationProvider` | Cross-loader registration of blocks, items, block entities, menus, sounds, data components and the creative tab |
-| `registry.BlockCodecs` | Block codecs for the seven blocks |
-| `data.PlayerDataErasure` / `PlayerDataEraser` | The single composite eraser in `data/NeroArcadeData` (leaderboards, credit, exchange, drafts, benches, exports, seats, link) |
+| `registry.BlockCodecs` | Block codecs for the thirteen blocks |
+| `data.PlayerDataErasure` / `PlayerDataEraser` | The single composite eraser in `data/NeroArcadeData` (leaderboards, credit, exchange, drafts, benches, exports, seats, tournaments, link) |
 | `data.SavedDataRecovery` | Every `SavedData` read (`neroarcade:leaderboards`, `neroarcade:credit`, `neroarcade:exchange`, the gallery store) and the backup refresh after each erasure step |
-| `progression.ProgressionGates` / `GateScope` | Player milestones `neroarcade:first_cartridge`, `first_published`, `first_versus_win` |
-| `event.ThresholdEvents` | World channels `neroarcade:match_won`, `cartridge_published`, `record_set` (scope = a cartridge id or the Exchange, never a player) |
+| `progression.ProgressionGates` / `GateScope` | Player milestones `neroarcade:first_cartridge`, `first_published`, `first_versus_win`, `first_arena_match`, `tournament_won` |
+| `event.ThresholdEvents` | World channels `neroarcade:match_won`, `cartridge_published`, `record_set`, `tournament_finished` (scope = a cartridge id or the Exchange, never a player) |
 | `event.CoreEvents` | The quest hook `neroarcade:hook/blank_cartridges` |
+| `client.hologram.*` / `client.mesh.QuadMesh` | The Holo-Projector's light and the arena's standing figures |
+| `neroland_trophies/` data | Three trophies for NeroTrophies, as inert data |
 | `palette.PaletteRegistry` / `Finish` | The theme colours, registered with Core's palette through `compat/palette` |
 | `link.*` (`NeroLinkRegistry`, `LinkSnapshotProvider`, `LinkActionHandler`, `LinkEvent`, `LinkAlert`, `LinkAlerts`, `LinkModuleInfo`, `LinkActionResult`) | The `neroarcade` companion-app module — see [USING-NEROLINK.md](USING-NEROLINK.md) |
 | `nerolandcore:materials/nero_alloy` item tag | Recipes for the cabinet, bench, duplicator, exchange, Link Bus, Blank Cartridge and the pawn chips |
@@ -54,6 +56,6 @@ the real erasers; `PlayerKeyedStateInventoryTest` fails on any new player-keyed 
 ## The economy flag
 
 `neroeconomy_compat=true` (the default) compiles `compat/economy/bridge/NeroEconomyCoinOp` against NeroEconomy
-`neroeconomy_version` (0.4.0-beta.1); it is the only class that imports NeroEconomy and is found through
+`neroeconomy_version` (in `gradle.properties`); it is the only class that imports NeroEconomy and is found through
 `META-INF/services` only after `isModLoaded("neroeconomy")`. `-Pneroeconomy_compat=false` builds without the
 NeroEconomy artifact. Both configurations must build.

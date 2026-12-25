@@ -8,7 +8,7 @@
   "block.neroarcade.game_bench": "Game Bench",
   "block.neroarcade.game_bench.tooltip": "Build a game from module chips, test it, and save it to a Blank Cartridge.",
   "block.neroarcade.link_bus": "Link Bus",
-  "block.neroarcade.link_bus.tooltip": "Joins up to four cabinets, through up to 16 Link Cables, into one game. The cabinet holding a cartridge runs it; the others become extra seats.",
+  "block.neroarcade.link_bus.tooltip": "Joins up to four cabinets, through up to 48 Link Cables, into one game. The cabinet holding a cartridge runs it; the others become extra seats.",
   "block.neroarcade.link_cable": "Link Cable",
   "block.neroarcade.link_cable.tooltip": "Connects cabinets and Marquee Screens to a Link Bus. Glows while a linked game is on.",
   "block.neroarcade.marquee_screen": "Marquee Screen",

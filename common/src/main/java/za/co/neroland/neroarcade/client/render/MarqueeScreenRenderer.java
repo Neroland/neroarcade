@@ -41,6 +41,8 @@ public class MarqueeScreenRenderer implements BlockEntityRenderer<MarqueeScreenB
     /** The panel's bottom edge (model px 2) and its front face (z = 10 px), in blocks. */
     private static final float BOTTOM = 2f / 16f;
     private static final float FACE_Z = 10f / 16f - 0.01f;
+    /** A picture wider than its block stands in front of the block's raised frame, which would cut through it. */
+    private static final float WIDE_FACE_Z = 9.5f / 16f - 0.01f;
 
     @Override
     public MarqueeRenderState createRenderState() {
@@ -122,13 +124,14 @@ public class MarqueeScreenRenderer implements BlockEntityRenderer<MarqueeScreenB
         float h = s.scale * 2f / 3f;
         float left = 0.5f + w / 2f; // the viewer's left edge (a north face is seen with +x on the left)
         float right = 0.5f - w / 2f;
+        float z = s.scale > 1 ? WIDE_FACE_Z : FACE_Z;
         if (s.idle || s.main != null) {
             ArcadeBerStats.submitted();
             ArcadeBerStats.vertices(s.strip != null ? RenderPlan.MARQUEE_MAX : RenderPlan.QUAD_2SIDED);
         }
         if (s.idle) {
             collector.order(1).submitCustomGeometry(poseStack, ArcadeCabinetRenderer.renderType(IDLE),
-                    (pose, c) -> quad(c, pose, q, left, right, BOTTOM, BOTTOM + h, 0f, 1f));
+                    (pose, c) -> quad(c, pose, q, z, left, right, BOTTOM, BOTTOM + h, 0f, 1f));
             return;
         }
         Identifier main = s.main;
@@ -140,25 +143,25 @@ public class MarqueeScreenRenderer implements BlockEntityRenderer<MarqueeScreenB
             float sl = 0.5f + h / 2f;
             float sr = 0.5f - h / 2f;
             collector.order(1).submitCustomGeometry(poseStack, ArcadeCabinetRenderer.renderType(main),
-                    (pose, c) -> quad(c, pose, q, sl, sr, BOTTOM, BOTTOM + h, 0f, 1f));
+                    (pose, c) -> quad(c, pose, q, z, sl, sr, BOTTOM, BOTTOM + h, 0f, 1f));
             return;
         }
         float split = left - h; // left two-thirds: the host's screen; right third: the strip
         Identifier strip = s.strip;
         collector.order(1).submitCustomGeometry(poseStack, ArcadeCabinetRenderer.renderType(main),
-                (pose, c) -> quad(c, pose, q, left, split, BOTTOM, BOTTOM + h, 0f, 1f));
+                (pose, c) -> quad(c, pose, q, z, left, split, BOTTOM, BOTTOM + h, 0f, 1f));
         collector.order(1).submitCustomGeometry(poseStack, ArcadeCabinetRenderer.renderType(strip),
-                (pose, c) -> quad(c, pose, q, split, right, BOTTOM, BOTTOM + h, 0f, 0.5f));
+                (pose, c) -> quad(c, pose, q, z, split, right, BOTTOM, BOTTOM + h, 0f, 0.5f));
     }
 
     /**
-     * A double-sided quad on the face plane: x from {@code x0} (viewer's left) to {@code x1}, y from {@code y0} to
+     * A double-sided quad at depth {@code z}: x from {@code x0} (viewer's left) to {@code x1}, y from {@code y0} to
      * {@code y1}, u from {@code u0} to {@code u1}, v 0..1; turned to the block's facing.
      */
-    static void quad(VertexConsumer c, PoseStack.Pose pose, int q, float x0, float x1, float y0, float y1, float u0,
-            float u1) {
+    static void quad(VertexConsumer c, PoseStack.Pose pose, int q, float z, float x0, float x1, float y0, float y1,
+            float u0, float u1) {
         float[][] corners = {
-            turn(x0, y1, q), turn(x1, y1, q), turn(x1, y0, q), turn(x0, y0, q)
+            turn(x0, y1, z, q), turn(x1, y1, z, q), turn(x1, y0, z, q), turn(x0, y0, z, q)
         };
         float[] uv = {u0, 0f, u1, 0f, u1, 1f, u0, 1f};
         float[] n = normal(q);
@@ -170,9 +173,8 @@ public class MarqueeScreenRenderer implements BlockEntityRenderer<MarqueeScreenB
         }
     }
 
-    /** A point on the north face plane (block units) turned {@code q} quarter turns about the block centre. */
-    static float[] turn(float x, float y, int q) {
-        float z = FACE_Z;
+    /** A point on the north side at depth {@code z} (block units) turned {@code q} quarter turns about its centre. */
+    static float[] turn(float x, float y, float z, int q) {
         return switch (Math.floorMod(q, 4)) {
             case 1 -> new float[] {1f - z, y, x};
             case 2 -> new float[] {1f - x, y, 1f - z};

@@ -10,6 +10,19 @@ final class SeatTake {
     private SeatTake() {
     }
 
+    /** {@code preferred} when it is a free seat of the match, else the lowest free seat, else -1. */
+    static int freeSeat(MatchHost match, int preferred) {
+        if (preferred >= 0 && preferred < match.seatCount() && match.seat(preferred) == null) {
+            return preferred;
+        }
+        for (int i = 0; i < match.seatCount(); i++) {
+            if (match.seat(i) == null) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     /**
      * The seat free, the registry claim, the coin-op charge, then the bind. A refused charge releases the claim and
      * binds nothing, so the match never leaves IDLE: no countdown, no start sound, nothing to undo.

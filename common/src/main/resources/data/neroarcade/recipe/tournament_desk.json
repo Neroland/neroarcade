@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "O": "minecraft:gold_ingot",
+    "M": "neroarcade:marquee_screen",
+    "C": "minecraft:chest",
+    "N": "#nerolandcore:materials/nero_alloy",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "OMO",
+    "NCN",
+    "III"
+  ],
+  "result": {
+    "id": "neroarcade:tournament_desk",
+    "count": 1
+  }
+}

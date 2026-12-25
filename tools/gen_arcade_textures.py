@@ -423,6 +423,243 @@ def exchange_screen():
     return im
 
 
+# ---- Holo-Arena and tournaments --------------------------------------------------------------------
+
+CYAN_DIM = (24, 160, 190, 255)
+CYAN_HOT = (200, 250, 255, 255)
+
+
+def lens_radius(x, y):
+    return ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+
+
+def holo_side():
+    """The projector's wall: a recessed vent band with four emitter slits between two light rails."""
+    im = body_plain()
+    im.rect(0, 2, 16, 3, C("TRIM"))
+    im.rect(1, 5, 15, 12, C("INK"))
+    im.frame(1, 5, 15, 12, C("BODY_DARK"))
+    for x in (3, 6, 9, 12):
+        im.rect(x, 6, x + 1, 11, CYAN_DIM)
+    im.rect(0, 13, 16, 14, C("BODY_DARK"))
+    return im
+
+
+def holo_deck():
+    """The deck around the lens: bevelled plate, corner bolts and a compass tick on each side."""
+    im = body_light()
+    im.frame(1, 1, 15, 15, C("BODY"))
+    for x in (2, 13):
+        for y in (2, 13):
+            im.put(x, y, C("INK"))
+    for (x, y) in ((7, 1), (8, 1), (7, 14), (8, 14), (1, 7), (1, 8), (14, 7), (14, 8)):
+        im.put(x, y, C("AMBER"))
+    for y in range(16):
+        for x in range(16):
+            if lens_radius(x, y) < 6.6:
+                im.put(x, y, C("INK"))
+    return im
+
+
+def lens(inner, ring, bright):
+    im = Img(fill=inner)
+    for y in range(16):
+        for x in range(16):
+            r = lens_radius(x, y)
+            if 2.4 <= r < 3.4 or 5.4 <= r < 6.4:
+                im.put(x, y, ring)
+            elif r < 1.5:
+                im.put(x, y, bright)
+    im.rect(4, 3, 6, 4, bright)      # the glint that makes it read as glass
+    im.put(3, 4, bright)
+    return im
+
+
+def holo_lens():
+    return lens((14, 44, 58, 255), CYAN_DIM, C("CYAN"))
+
+
+def holo_lens_glow_strip():
+    """8 frames (16x128): a bright ring that travels outward from the middle of the lens."""
+    im = Img(16, 128, (18, 104, 128, 255))
+    for f in range(8):
+        wave = f * 11.0 / 8
+        for y in range(16):
+            for x in range(16):
+                r = lens_radius(x, y)
+                if abs(r - wave) < 0.8:
+                    im.put(x, f * 16 + y, CYAN_HOT)
+                elif r < 1.5 or 5.4 <= r < 6.4:
+                    im.put(x, f * 16 + y, C("CYAN"))
+    return im
+
+
+def pad_plate(ring, chevron, fill):
+    """The Arena Pad's top. The chevron points at texture row 0, the way the pad faces."""
+    im = Img(fill=C("BODY"))
+    im.bevel(0, 0, 16, 16, C("BODY_LIGHT"), C("BODY_DARK"))
+    im.rect(2, 2, 14, 14, fill)
+    im.frame(2, 2, 14, 14, ring)
+    for (x, y) in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        im.put(x, y, C("BODY"))
+    # two footprints under a chevron
+    for i in range(4):
+        im.put(7 - i, 3 + i, chevron)
+        im.put(8 + i, 3 + i, chevron)
+    for x in (5, 9):
+        im.rect(x, 7, x + 2, 10, chevron)
+        im.rect(x, 11, x + 2, 12, chevron)
+    return im
+
+
+def pad_idle():
+    return pad_plate(C("TRIM"), C("TEXT_SUBTLE"), C("BODY_DARK"))
+
+
+def pad_linked():
+    return pad_plate(CYAN_DIM, C("CYAN"), C("BODY_DARK"))
+
+
+def pad_active_strip():
+    """4 frames (16x64): the ring runs hot and cool under a player's feet."""
+    im = Img(16, 64)
+    tones = ((255, 63, 164, 255), (255, 120, 196, 255), (255, 178, 222, 255), (255, 120, 196, 255))
+    for f, tone in enumerate(tones):
+        frame = pad_plate(tone, C("TEXT_LIGHT"), (96, 22, 66, 255))
+        im.im.paste(frame.im, (0, f * 16))
+    return im
+
+
+def pad_side():
+    im = body_plain()
+    im.rect(0, 14, 16, 15, C("TRIM"))
+    for x in (2, 6, 10, 14):
+        im.put(x - 1, 15, C("BODY_DARK"))
+    return im
+
+
+def desk_front():
+    """The desk's front: a knockout bracket inlaid in amber that runs to a cup."""
+    im = body_plain()
+    im.rect(1, 5, 15, 15, C("INK"))
+    im.frame(1, 5, 15, 15, C("TRIM"))
+    amber = C("AMBER")
+    for side in (0, 1):
+        def px(x, y, c=amber):
+            im.put(15 - x if side else x, y, c)
+        for y in (7, 9, 11, 13):
+            px(2, y)
+            px(3, y)
+        for y in (7, 8, 9, 11, 12, 13):
+            px(4, y)
+        for y in (8, 9, 10, 11, 12):
+            px(5, y)
+        px(6, 10)
+    im.rect(7, 8, 9, 11, C("TEXT_LIGHT"))
+    im.rect(7, 12, 9, 13, C("TEXT_LIGHT"))
+    return im
+
+
+def desk_top():
+    """The counter: a cartridge slot on the left and a 3 x 3 prize tray on the right."""
+    im = body_light()
+    im.rect(2, 3, 6, 7, C("INK"))
+    im.frame(2, 3, 6, 7, C("AMBER"))
+    im.rect(8, 1, 15, 8, C("BODY_DARK"))
+    for y in (2, 4, 6):
+        for x in (9, 11, 13):
+            im.put(x, y, C("AMBER"))
+    return im
+
+
+def desk_side():
+    im = body_plain()
+    im.rect(3, 5, 13, 14, C("BODY_DARK"))
+    im.frame(3, 5, 13, 14, C("TRIM"))
+    im.rect(5, 7, 11, 8, C("NEON"))
+    im.rect(5, 11, 11, 12, C("BODY_LIGHT"))
+    return im
+
+
+def desk_lamp():
+    im = Img(fill=C("STATUS_OFF"))
+    im.rect(0, 7, 16, 9, C("BODY"))
+    return im
+
+
+def desk_lamp_glow_strip():
+    """8 frames (16x128): amber chaser lamps along the top of the bracket screen."""
+    im = Img(16, 128, (150, 92, 24, 255))
+    for f in range(8):
+        for x in range(16):
+            if (x + f) % 4 == 0:
+                im.rect(x, f * 16, x + 1, f * 16 + 16, (255, 226, 160, 255))
+            elif (x + f) % 4 == 1:
+                im.rect(x, f * 16, x + 1, f * 16 + 16, C("AMBER"))
+    return im
+
+
+# finish -> shadow, base, light, glint
+CUP_FINISHES = {
+    "gold": ("#8a5a12", "#d99a26", "#ffc94d", "#fff0b0"),
+    "silver": ("#58637a", "#9aa7bd", "#cfd9e8", "#ffffff"),
+    "bronze": ("#5e2f1a", "#a35c34", "#d08a58", "#f6c9a2"),
+}
+
+
+def cup_metal(finish):
+    """Polished metal: light falls from the left, with a rim line and two engraved pixel bands."""
+    shadow, base, light, glint = (rgb(h) for h in CUP_FINISHES[finish])
+    im = Img(fill=base)
+    im.rect(0, 0, 3, 16, light)
+    im.rect(3, 0, 5, 16, glint)
+    im.rect(5, 0, 7, 16, light)
+    im.rect(12, 0, 16, 16, shadow)
+    im.rect(0, 0, 16, 1, glint)
+    im.rect(0, 5, 16, 6, shadow)
+    im.rect(0, 11, 16, 12, shadow)
+    for x in range(0, 16, 4):
+        im.rect(x, 3, x + 2, 4, shadow)
+    return im
+
+
+def cup_well(finish):
+    shadow, base, light, _ = (rgb(h) for h in CUP_FINISHES[finish])
+    im = Img(fill=shadow)
+    im.frame(0, 0, 16, 16, light)
+    im.frame(1, 1, 15, 15, base)
+    im.rect(4, 4, 12, 12, C("INK"))
+    return im
+
+
+def cup_plinth():
+    im = body_dark()
+    im.rect(0, 0, 16, 1, C("TRIM"))
+    im.rect(0, 15, 16, 16, C("INK"))
+    return im
+
+
+def cup_plate(finish):
+    """The name plate on the plinth: engraved lines, never a real name."""
+    shadow, base, light, _ = (rgb(h) for h in CUP_FINISHES[finish])
+    im = Img(fill=base)
+    im.frame(0, 0, 16, 16, light)
+    im.rect(3, 5, 13, 7, shadow)
+    im.rect(5, 9, 11, 11, shadow)
+    return im
+
+
+def cup_star(finish):
+    """A pixel star in the finish's light tone on ink, the badge on the bowl."""
+    _, _, light, glint = (rgb(h) for h in CUP_FINISHES[finish])
+    im = Img(fill=C("INK"))
+    im.rect(7, 1, 9, 15, light)
+    im.rect(1, 6, 15, 9, light)
+    im.rect(4, 4, 12, 12, light)
+    im.rect(6, 6, 10, 10, glint)
+    return im
+
+
 # ---- items ----------------------------------------------------------------------------------------
 
 def chip_base():
@@ -756,6 +993,26 @@ reg("block/exchange_pedestal.png", exchange_pedestal)
 reg("block/exchange_keypad.png", exchange_keypad)
 reg("block/exchange_header_glow.png", exchange_header_glow)
 reg("block/exchange_screen.png", exchange_screen)
+
+reg("block/holo_side.png", holo_side)
+reg("block/holo_deck.png", holo_deck)
+reg("block/holo_lens.png", holo_lens)
+reg("block/holo_lens_glow.png", holo_lens_glow_strip, frames=8, frametime=3)
+reg("block/pad_idle.png", pad_idle)
+reg("block/pad_linked.png", pad_linked)
+reg("block/pad_active.png", pad_active_strip, frames=4, frametime=5)
+reg("block/pad_side.png", pad_side)
+reg("block/desk_front.png", desk_front)
+reg("block/desk_top.png", desk_top)
+reg("block/desk_side.png", desk_side)
+reg("block/desk_lamp.png", desk_lamp)
+reg("block/desk_lamp_glow.png", desk_lamp_glow_strip, frames=8, frametime=4)
+reg("block/cup_plinth.png", cup_plinth)
+for _f in CUP_FINISHES:
+    reg("block/cup_%s.png" % _f, (lambda f=_f: cup_metal(f)))
+    reg("block/cup_%s_well.png" % _f, (lambda f=_f: cup_well(f)))
+    reg("block/cup_%s_plate.png" % _f, (lambda f=_f: cup_plate(f)))
+    reg("block/cup_%s_star.png" % _f, (lambda f=_f: cup_star(f)))
 
 reg("item/chip_base.png", chip_base)
 reg("item/chip_band.png", chip_band)

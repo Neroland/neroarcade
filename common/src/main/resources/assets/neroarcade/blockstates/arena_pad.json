@@ -1,0 +1,129 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "linked": "false",
+        "active": "false",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "neroarcade:block/arena_pad"
+      }
+    },
+    {
+      "when": {
+        "linked": "false",
+        "active": "false",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "neroarcade:block/arena_pad",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "linked": "false",
+        "active": "false",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "neroarcade:block/arena_pad",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "linked": "false",
+        "active": "false",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "neroarcade:block/arena_pad",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "linked": "true",
+        "active": "false",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "neroarcade:block/arena_pad_linked"
+      }
+    },
+    {
+      "when": {
+        "linked": "true",
+        "active": "false",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "neroarcade:block/arena_pad_linked",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "linked": "true",
+        "active": "false",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "neroarcade:block/arena_pad_linked",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "linked": "true",
+        "active": "false",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "neroarcade:block/arena_pad_linked",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "active": "true",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "neroarcade:block/arena_pad_active"
+      }
+    },
+    {
+      "when": {
+        "active": "true",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "neroarcade:block/arena_pad_active",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "active": "true",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "neroarcade:block/arena_pad_active",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "active": "true",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "neroarcade:block/arena_pad_active",
+        "y": 270
+      }
+    }
+  ]
+}

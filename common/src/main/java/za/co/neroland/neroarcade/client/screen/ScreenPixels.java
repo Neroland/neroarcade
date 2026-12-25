@@ -27,6 +27,12 @@ public final class ScreenPixels {
         return argb;
     }
 
+    /** As {@link #texel}, but index 0 is a hole (the Holo-Arena's figure atlas). */
+    public static int cutout(byte[] indices, ThemePalettes.Theme theme, int tx, int ty) {
+        return (indices[(ty >> 1) * ScreenRenderer.SIZE + (tx >> 1)] & 15) == 0 ? 0
+                : texel(indices, theme, false, tx, ty);
+    }
+
     /** Fills {@code out} (128x128, row-major ARGB). */
     public static void expand(byte[] indices, ThemePalettes.Theme theme, boolean scanlines, int[] out) {
         for (int ty = 0; ty < TEXTURE; ty++) {

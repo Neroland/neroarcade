@@ -22,7 +22,7 @@ import za.co.neroland.neroarcade.registry.ModBlockEntities;
 
 /**
  * The Link Bus hub ({@code neroarcade:link_bus}): joins up to four cabinets (and any Marquee Screens) reached
- * through at most 16 Link Cables into one game (003 §3). Its block entity runs discovery; the bus id is this
+ * through at most 48 Link Cables into one game (003 §3). Its block entity runs discovery; the bus id is this
  * block's position.
  */
 public class LinkBusBlock extends FacingBlock implements EntityBlock {

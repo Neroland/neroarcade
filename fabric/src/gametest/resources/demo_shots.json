@@ -4,14 +4,14 @@
     {
       "slug": "plot",
       "camera": [
-        -3,
-        14,
-        12.5
+        4,
+        17,
+        24
       ],
       "target": [
-        12,
-        -0.62,
-        8
+        25,
+        -1,
+        7
       ],
       "settleTicks": 100
     },
@@ -180,6 +180,48 @@
         2.5
       ],
       "settleTicks": 35
+    },
+    {
+      "slug": "arena",
+      "camera": [
+        27.0,
+        3.2,
+        14.5
+      ],
+      "target": [
+        38,
+        0.5,
+        6
+      ],
+      "settleTicks": 160
+    },
+    {
+      "slug": "arena_play",
+      "camera": [
+        43.5,
+        1.2,
+        11.5
+      ],
+      "target": [
+        34,
+        0.2,
+        7.5
+      ],
+      "settleTicks": 60
+    },
+    {
+      "slug": "tournament",
+      "camera": [
+        40.5,
+        2.2,
+        3.2
+      ],
+      "target": [
+        45.5,
+        2.6,
+        3.2
+      ],
+      "settleTicks": 100
     }
   ]
 }

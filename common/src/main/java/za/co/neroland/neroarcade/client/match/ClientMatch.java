@@ -43,6 +43,7 @@ public final class ClientMatch {
     }
 
     private final BlockPos host;
+    private boolean walking;
     private int matchId = Integer.MIN_VALUE;
     private @Nullable MatchPhasePayload phase;
     private @Nullable HudLegendPayload legend;
@@ -163,6 +164,18 @@ public final class ClientMatch {
         }
     }
 
+    /** The player's seat is an Arena Pad: they are the figure, so there is no pawn to predict. */
+    public void setWalking(boolean walks) {
+        if (walking != walks) {
+            walking = walks;
+            refreshPrediction();
+        }
+    }
+
+    public boolean walking() {
+        return walking;
+    }
+
     /** The player just asked to leave: stop treating this as their seat until the server's answer arrives. */
     public void forgetSeat() {
         if (phase != null && phase.mySeat() >= 0) {
@@ -237,7 +250,7 @@ public final class ClientMatch {
     private void refreshPrediction() {
         int seat = mySeat();
         ResolvedGame resolved = game;
-        prediction = seat >= 0 && resolved != null ? new LocalPrediction(resolved, seat) : null;
+        prediction = seat >= 0 && resolved != null && !walking ? new LocalPrediction(resolved, seat) : null;
         if (prediction != null && latest != null) {
             prediction.onSnapshot(latest);
         }

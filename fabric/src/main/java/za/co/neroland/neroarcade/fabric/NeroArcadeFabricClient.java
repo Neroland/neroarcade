@@ -30,11 +30,14 @@ import za.co.neroland.neroarcade.client.input.ArcadeKeys;
 import za.co.neroland.neroarcade.client.render.ArcadeCabinetRenderer;
 import za.co.neroland.neroarcade.client.render.DuplicatorRenderer;
 import za.co.neroland.neroarcade.client.render.ExchangeRenderer;
+import za.co.neroland.neroarcade.client.render.HoloProjectorRenderer;
 import za.co.neroland.neroarcade.client.render.GameBenchRenderer;
 import za.co.neroland.neroarcade.client.render.MarqueeScreenRenderer;
+import za.co.neroland.neroarcade.client.render.TournamentDeskRenderer;
 import za.co.neroland.neroarcade.client.screen.DuplicatorScreen;
 import za.co.neroland.neroarcade.client.screen.ExchangeScreen;
 import za.co.neroland.neroarcade.client.screen.GameBenchScreen;
+import za.co.neroland.neroarcade.client.screen.TournamentDeskScreen;
 import za.co.neroland.neroarcade.network.ArcadeNetwork;
 import za.co.neroland.neroarcade.registry.ModBlockEntities;
 import za.co.neroland.neroarcade.registry.ModMenus;
@@ -56,20 +59,26 @@ public final class NeroArcadeFabricClient implements ClientModInitializer {
         menuScreen(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
         menuScreen(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
         menuScreen(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+        menuScreen(ModMenus.TOURNAMENT_DESK.get(), TournamentDeskScreen::new);
         blockEntityRenderer(ModBlockEntities.ARCADE_CABINET.get(), ctx -> new ArcadeCabinetRenderer());
         blockEntityRenderer(ModBlockEntities.MARQUEE_SCREEN.get(), ctx -> new MarqueeScreenRenderer());
         blockEntityRenderer(ModBlockEntities.GAME_BENCH.get(), ctx -> new GameBenchRenderer());
         blockEntityRenderer(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
         blockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
+        blockEntityRenderer(ModBlockEntities.HOLO_PROJECTOR.get(), ctx -> new HoloProjectorRenderer());
+        blockEntityRenderer(ModBlockEntities.TOURNAMENT_DESK.get(), ctx -> new TournamentDeskRenderer());
         //?} else {
         /*MenuScreens.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
         MenuScreens.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
         MenuScreens.register(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+        MenuScreens.register(ModMenus.TOURNAMENT_DESK.get(), TournamentDeskScreen::new);
         BlockEntityRendererRegistry.register(ModBlockEntities.ARCADE_CABINET.get(), ctx -> new ArcadeCabinetRenderer());
         BlockEntityRendererRegistry.register(ModBlockEntities.MARQUEE_SCREEN.get(), ctx -> new MarqueeScreenRenderer());
         BlockEntityRendererRegistry.register(ModBlockEntities.GAME_BENCH.get(), ctx -> new GameBenchRenderer());
         BlockEntityRendererRegistry.register(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
         BlockEntityRendererRegistry.register(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
+        BlockEntityRendererRegistry.register(ModBlockEntities.HOLO_PROJECTOR.get(), ctx -> new HoloProjectorRenderer());
+        BlockEntityRendererRegistry.register(ModBlockEntities.TOURNAMENT_DESK.get(), ctx -> new TournamentDeskRenderer());
         *///?}
         // the client-only /nsarcgallery capture and /nsarcber
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->

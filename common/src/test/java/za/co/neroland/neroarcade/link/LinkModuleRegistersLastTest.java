@@ -63,8 +63,8 @@ class LinkModuleRegistersLastTest {
     void discoveryEntry() {
         var info = ArcadeLinkInfo.info(() -> "0.1.0-beta.1");
         assertEquals("neroarcade", info.moduleId());
-        assertEquals(1, info.schemaVersion());
-        assertEquals(List.of("library", "leaderboard", "cabinets", "events", "wiki"), info.dataSections());
+        assertEquals(2, info.schemaVersion());
+        assertEquals(List.of("library", "leaderboard", "cabinets", "events", "wiki", "tournament"), info.dataSections());
         assertEquals(List.of("export_cartridge", "import_cartridge"), info.actionIds());
         assertEquals("unknown", ArcadeLinkInfo.info(() -> {
             throw new IllegalStateException();

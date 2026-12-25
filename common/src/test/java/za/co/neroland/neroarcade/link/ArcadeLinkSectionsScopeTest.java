@@ -44,6 +44,27 @@ class ArcadeLinkSectionsScopeTest {
     }
 
     @Test
+    void aTournamentIsYourOwnNumberAndCounts() {
+        FakeLinkContext ctx = seeded();
+        ctx.tournaments.put(LinkFixtures.ALICE, List.of(new ArcadeLinkContext.TournamentInfo("minecraft:overworld",
+                "Paddle Duel", "RUNNING", "KNOCKOUT", 1, 3, 6, 42, 2, 0, true)));
+        ctx.tournaments.put(LinkFixtures.BOB, List.of(new ArcadeLinkContext.TournamentInfo("minecraft:the_nether",
+                "Bob Only", "DONE", "KNOCKOUT", 0, 3, 6, 0, 5, 1, false)));
+        ArcadeSnapshotProvider provider = LinkFixtures.provider(ctx, LinkFixtures.pipeline(ctx));
+        JsonObject out = provider.snapshot(LinkFixtures.ALICE, "tournament", Map.of());
+        assertEquals(1, out.getAsJsonArray("tournaments").size());
+        JsonObject row = out.getAsJsonArray("tournaments").get(0).getAsJsonObject();
+        assertEquals("Paddle Duel", row.get("title").getAsString());
+        assertEquals(6, row.get("entrants").getAsInt());
+        assertEquals(2, row.getAsJsonObject("you").get("number").getAsInt());
+        assertTrue(row.getAsJsonObject("you").get("called").getAsBoolean());
+        assertTrue(row.getAsJsonObject("you").get("place").isJsonNull());
+        assertFalse(out.toString().contains("Bob"));
+        assertFalse(out.toString().contains(LinkFixtures.ALICE.toString()));
+        RecordBeatenPushMinimisationTest.assertNoKeys(out, "uuid", "x", "y", "z", "pos", "player", "name");
+    }
+
+    @Test
     void bobNeverAppearsInAlicesSections() {
         FakeLinkContext ctx = seeded();
         ArcadeEvents.Pipeline events = LinkFixtures.pipeline(ctx);
@@ -52,7 +73,7 @@ class ArcadeLinkSectionsScopeTest {
                 new RecordOutcome(1, 1, 0, 0), false));
         ArcadeSnapshotProvider provider = LinkFixtures.provider(ctx, events);
 
-        for (String section : List.of("library", "cabinets", "events")) {
+        for (String section : List.of("library", "cabinets", "events", "tournament")) {
             JsonObject out = provider.snapshot(LinkFixtures.ALICE, section, Map.of());
             String text = out.toString();
             assertFalse(text.contains("Bob Secret"), section + ": " + text);

@@ -2,7 +2,7 @@
 
 > Part of the Neroland sci-fi Minecraft mod family, built on **Neroland Core**.
 
-**Version `0.10.0`.** Player documentation is in the [wiki](wiki/Home.md); what each release added is in the
+**Version `0.11.0`.** Player documentation is in the [wiki](wiki/Home.md); what each release added is in the
 [changelog](CHANGELOG.md).
 
 NeroArcade is a mini-game construction kit. Players build a game from **module chips** at a **Game Bench**, save it
@@ -28,9 +28,15 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
   Seated players and spectators receive keyframe/delta snapshots (10 Hz, a keyframe every 2 s, capped in bytes);
   clients interpolate and predict only their own pawn.
 - **Blocks and items** (`block`, `item`, `cabinet`, `bench`, `duplicator`, `exchange`, `bus`). Arcade Cabinet
-  (1 × 2), Game Bench, Cartridge Duplicator, Arcade Exchange, Link Bus, Link Cable and Marquee Screen; Cartridge,
+  (1 × 2), Game Bench, Cartridge Duplicator, Arcade Exchange, Link Bus, Link Cable, Marquee Screen,
+  Holo-Projector, Arena Pad, Tournament Desk and the three Champion's Cups; Cartridge,
   Blank Cartridge, Blank Module Chip and one Module Chip item for every chip. A solo cabinet is a bus of one; a bus of up
   to four cabinets runs one `MatchHost` on the cabinet holding the cartridge, with sticky host and seat assignment.
+- **Holo-Arena** (`arena`, `bus`, `client.render`). The Holo-Projector draws its bus's match on the floor, one block for
+  each cell, and an Arena Pad turns walking into the same input bits a cabinet sends. No block is changed. See
+  [Holo-Arena](wiki/Holo-Arena.md).
+- **Tournaments** (`tournament`). A Tournament Desk runs sign-up, a knockout or a score attack, and the prizes for one
+  bus, in memory only. See [Tournaments](wiki/Tournaments.md).
 - **Leaderboards** (`board`). A top ten and personal bests per cartridge id, written only by `MatchHost.finish`,
   capped, expiring (90 days; personal bests 365) and naming a player only with consent.
 - **Sharing** (`duplicator`, `exchange`). Copy at the Duplicator; publish, unpublish, download, heart and fetch
@@ -45,18 +51,18 @@ Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
 - **Privacy** (`privacy`, `data`). Opt-in credit, `/neroarcade privacy export`, erasure through Neroland Core's
   shared hook across every store (with backup refresh), retention sweeps and kill switches. See
   [PRIVACY.md](PRIVACY.md).
-- **NeroLink module** (`link`). Library, leaderboard, cabinets, events and wiki sections; `export_cartridge` and
+- **NeroLink module** (`link`). Library, leaderboard, cabinets, events, wiki and tournament sections; `export_cartridge` and
   `import_cartridge` actions; "Record beaten" and download-digest notifications. See
   [USING-NEROLINK.md](USING-NEROLINK.md).
 - **Progression and integrations** (`progression`, `compat`). Core milestones and threshold channels, an "Insert
   Coin" NeroQuests chapter as data, an optional NeroEconomy coin-op bridge, Core palette registration, and no-op
-  seams for tournaments, soundtracks and colony morale.
+  seams for soundtracks and colony morale.
 
 ## Requirements
 
 - **Minecraft** 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8 (also 1.21.7), 1.21.10 (also 1.21.9), 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 or 26.4
   on **NeoForge**, **MinecraftForge** or **Fabric**.
-- **Neroland Core 1.37.3** or newer (below 2.0). Every loader manifest floors it at the compiled version.
+- **Neroland Core 1.38.0** or newer (below 2.0). Every loader manifest floors it at the compiled version.
 - **Minecraft 1.20.x** builds cover 1.20 through 1.20.6 on Fabric, 1.20 through 1.20.4 and
   1.20.6 on Forge, and 1.20.4 through 1.20.6 on NeoForge. Legacy NeoForge 1.20.1 uses the Forge jar.
 - **Java 17** through Minecraft 1.20.4, **Java 21** for later 1.x builds, and **Java 25** for 26.x.

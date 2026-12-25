@@ -71,13 +71,13 @@ public final class ArcadeHud {
         drawStats(g, font, match);
         int legendAlpha = legendAlpha(phase.phase(), now - match.phaseSince());
         if (legendAlpha > 0) {
-            drawLegend(g, font, match.legend(), width, legendAlpha);
+            drawLegend(g, font, match.legend(), match.walking(), width, legendAlpha);
         }
         switch (phase.phase()) {
             case COUNTDOWN -> drawCountdown(g, font, phase.ticksLeftInPhase(), width, height);
             case LOBBY -> drawLobby(g, font, phase, lobbyStartsInSeconds(phase.ticksLeftInPhase(),
                     now - match.phaseArrival()), width, height);
-            case RESULTS -> drawResults(g, font, phase, match.mySeat(), width, height);
+            case RESULTS -> drawResults(g, font, phase, match.mySeat(), match.walking(), width, height);
             case PLAYING -> {
                 if (phase.paused()) {
                     Component text = Component.translatable("neroarcade.hud.no_power");
@@ -124,7 +124,7 @@ public final class ArcadeHud {
                 }
             }
         }
-        Component leave = leaveHint();
+        Component leave = match.walking() ? Component.translatable("neroarcade.hud.walk_off") : leaveHint();
         int turnSeat = hotSeatTurn(match);
         Component turn = turnSeat < 0 ? null : Component.translatable("neroarcade.hud.hot_seat", turnSeat + 1);
         int w = Math.max(Math.max(Math.max(font.width(rule), font.width(score) * 2),
@@ -190,6 +190,14 @@ public final class ArcadeHud {
         return Component.translatable("neroarcade.hud.leave_hint", Component.translatable("key.keyboard.escape"));
     }
 
+    /** On an Arena Pad the vanilla movement keys play: walk to steer, jump and sneak are the two buttons. */
+    private static List<Part> walkingParts() {
+        Minecraft mc = Minecraft.getInstance();
+        return List.of(word("neroarcade.hud.legend.walk"),
+                new Part(mc.options.keyJump.getTranslatedKeyMessage(), true), word("neroarcade.hud.legend.a"),
+                new Part(mc.options.keyShift.getTranslatedKeyMessage(), true), word("neroarcade.hud.legend.b"));
+    }
+
     private static Object[] boxed(int[] args) {
         Object[] out = new Object[args.length];
         for (int i = 0; i < args.length; i++) {
@@ -199,12 +207,13 @@ public final class ArcadeHud {
     }
 
     /** "[W][A][S][D] move · [SPACE] action · [SHIFT] 2nd action · [ESC] leave", then the CONTROL chip's own lines. */
-    private static void drawLegend(GuiGraphicsExtractor g, Font font, HudLegendPayload legend, int width, int alpha) {
+    private static void drawLegend(GuiGraphicsExtractor g, Font font, HudLegendPayload legend, boolean walking,
+            int width, int alpha) {
         int fg = (alpha << 24) | (ArcadeColours.TITLE & 0xFFFFFF);
         int subtle = (alpha << 24) | (ArcadeColours.SUBTLE & 0xFFFFFF);
         int cap = (alpha << 24) | (ArcadeColours.BUTTON_EDGE & 0xFFFFFF);
         int back = ((alpha * 0xC0 / 255) << 24) | (ArcadeColours.INK & 0xFFFFFF);
-        List<Part> parts = List.of(
+        List<Part> parts = walking ? walkingParts() : List.of(
                 cap(ArcadeKeys.UP), cap(ArcadeKeys.LEFT), cap(ArcadeKeys.DOWN), cap(ArcadeKeys.RIGHT),
                 word("neroarcade.hud.legend.move"),
                 cap(ArcadeKeys.BUTTON_A), word("neroarcade.hud.legend.a"),
@@ -217,8 +226,9 @@ public final class ArcadeHud {
         List<Component> lines = new ArrayList<>();
         if (legend != null) {
             // convention: %1$s = the A key's bound name, %2$s = the B key's
-            Component a = ArcadeKeys.BUTTON_A.getTranslatedKeyMessage();
-            Component b = ArcadeKeys.BUTTON_B.getTranslatedKeyMessage();
+            Minecraft mc = Minecraft.getInstance();
+            Component a = (walking ? mc.options.keyJump : ArcadeKeys.BUTTON_A).getTranslatedKeyMessage();
+            Component b = (walking ? mc.options.keyShift : ArcadeKeys.BUTTON_B).getTranslatedKeyMessage();
             for (String key : legend.legendLangKeys()) {
                 lines.add(Component.translatable(key, a, b));
             }
@@ -335,7 +345,8 @@ public final class ArcadeHud {
         }
     }
 
-    private static void drawResults(GuiGraphicsExtractor g, Font font, MatchPhasePayload phase, int mySeat, int width,
+    private static void drawResults(GuiGraphicsExtractor g, Font font, MatchPhasePayload phase, int mySeat,
+            boolean walking, int width,
             int height) {
         int x = (width - PANEL_W) / 2;
         int y = height / 2 - PANEL_H - 10;
@@ -360,9 +371,11 @@ public final class ArcadeHud {
             }
         }
         g.centeredText(font, Component.translatable("neroarcade.hud.play_again",
-                ArcadeKeys.BUTTON_A.getTranslatedKeyMessage()), width / 2, y + PANEL_H - 22,
+                (walking ? Minecraft.getInstance().options.keyJump : ArcadeKeys.BUTTON_A).getTranslatedKeyMessage()),
+                width / 2, y + PANEL_H - 22,
                 ArcadeColours.CYAN_TEXT);
-        g.centeredText(font, Component.translatable("neroarcade.hud.esc_leave"), width / 2, y + PANEL_H - 12,
+        g.centeredText(font, Component.translatable(walking ? "neroarcade.hud.walk_off"
+                : "neroarcade.hud.esc_leave"), width / 2, y + PANEL_H - 12,
                 ArcadeColours.SUBTLE);
     }
 

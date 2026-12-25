@@ -14,6 +14,8 @@ and never shows a player id. Without NeroLink on the server, NeroArcade works ex
   [Leaderboards](Leaderboards.md)).
 - **Cabinet** — the cabinet you are sitting at right now, labelled like "Overworld · Linked hall (3 cabinets)",
   with the game and the match phase. Never a coordinate.
+- **Tournaments** — the tournaments you signed up for: the game, the round, how many signed up, your own number, whether
+  it is your turn, and your place at the end. Other players are never listed.
 - **Events** — your last 20 arcade events: records beaten, match results, downloads of your games.
 - **Wiki** — these pages.
 

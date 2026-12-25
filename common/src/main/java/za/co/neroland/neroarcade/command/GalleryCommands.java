@@ -58,6 +58,9 @@ import za.co.neroland.neroarcade.module.SlotEntry;
 import za.co.neroland.neroarcade.registry.ModBlocks;
 import za.co.neroland.neroarcade.runtime.Replay;
 import za.co.neroland.neroarcade.runtime.ShippedReplays;
+import za.co.neroland.neroarcade.tournament.BracketView;
+import za.co.neroland.neroarcade.tournament.Tournament;
+import za.co.neroland.neroarcade.tournament.TournamentDeskBlockEntity;
 
 /**
  * The creative showcase (004 §9): {@code /neroarcade gallery} builds a lit hall north of the invoking operator —
@@ -86,6 +89,11 @@ public final class GalleryCommands {
     public static final int SWEEP_RANGE = 64;
 
     private static final int FLAGS = Block.UPDATE_CLIENTS;
+
+    /** What a display desk shows: eight entrants (numbers only), the second semi-final being called. */
+    public static final BracketView SHOWCASE_BRACKET = new BracketView(Tournament.Phase.RUNNING,
+            Tournament.Format.KNOCKOUT, 8, 2, 3, 60, 0,
+            new int[] {BracketView.WAITING, BracketView.WAITING, 5, BracketView.WAITING, 1, 5, 2, 3, 1, 8, 4, 5, 2, 7, 3, 6});
 
     private GalleryCommands() {
     }
@@ -138,6 +146,7 @@ public final class GalleryCommands {
         }
         buildWorkshop(rec);
         List<BlockPos> linkRow = buildLinkRow(rec);
+        BlockPos arenaHost = buildArena(rec);
 
         // contents, after every block stands
         int running = 0;
@@ -146,6 +155,7 @@ public final class GalleryCommands {
         }
         insert(level, linkRow.get(GalleryLayout.LINK_HOST),
                 replays.get(GalleryLayout.LINK_CARTRIDGE).gameDef());
+        insert(level, arenaHost, replays.get(GalleryLayout.ARENA_CARTRIDGE).gameDef());
         List<GameDef> defs = replays.values().stream().map(Replay::gameDef).toList();
         int listed = ExchangeStore.get(server).publishShowcase(server, defs, GALLERY_AUTHOR, ShippedReplays.CREDIT,
                 System.currentTimeMillis() / 1000L);
@@ -183,8 +193,11 @@ public final class GalleryCommands {
         BlockState floor = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
         BlockState wall = Blocks.DEEPSLATE_TILES.defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
-        for (int dx = GalleryLayout.MIN_DX; dx <= GalleryLayout.MAX_DX; dx++) {
+        for (int dx = GalleryLayout.MIN_DX; dx <= GalleryLayout.WING_MAX_DX; dx++) {
             for (int dz = GalleryLayout.MIN_DZ; dz <= GalleryLayout.MAX_DZ; dz++) {
+                if (!GalleryLayout.inFootprint(dx, 0, dz)) {
+                    continue;
+                }
                 rec.place(new Offset(dx, 0, dz), GalleryLayout.stripWindow(dx, dz) ? Blocks.GLASS.defaultBlockState() : floor);
                 for (int dy = 1; dy < GalleryLayout.CEILING_DY; dy++) {
                     rec.place(new Offset(dx, dy, dz), GalleryLayout.wall(dx, dy, dz) ? wall
@@ -237,6 +250,38 @@ public final class GalleryCommands {
                 .setValue(ArcadeBlockProperties.FACING, Direction.SOUTH)
                 .setValue(ArcadeBlockProperties.SCALE, GalleryLayout.MARQUEE_SCALE));
         return out;
+    }
+
+    /** The Holo-Arena wing. @return where its cabinet's lower half stands */
+    private static BlockPos buildArena(Recorder rec) {
+        for (Cable cable : GalleryLayout.arenaCables()) {
+            rec.place(cable.at(), cable(cable).setValue(ArcadeBlockProperties.ACTIVE, false));
+        }
+        rec.place(GalleryLayout.ARENA_HUB, ModBlocks.LINK_BUS.get().defaultBlockState()
+                .setValue(ArcadeBlockProperties.FACING, Direction.SOUTH));
+        BlockPos host = placeCabinet(rec, GalleryLayout.ARENA_CABINET, Facing.SOUTH);
+        rec.place(GalleryLayout.PROJECTOR, ModBlocks.HOLO_PROJECTOR.get().defaultBlockState()
+                .setValue(ArcadeBlockProperties.FACING, Direction.SOUTH));
+        for (Offset pad : GalleryLayout.arenaPads()) {
+            rec.place(pad, ModBlocks.ARENA_PAD.get().defaultBlockState()
+                    .setValue(ArcadeBlockProperties.FACING, Direction.NORTH));
+        }
+        rec.place(GalleryLayout.DESK, ModBlocks.TOURNAMENT_DESK.get().defaultBlockState()
+                .setValue(ArcadeBlockProperties.FACING, Direction.SOUTH));
+        if (rec.level.getBlockEntity(rec.at(GalleryLayout.DESK)) instanceof TournamentDeskBlockEntity desk) {
+            desk.showcase(SHOWCASE_BRACKET);
+        }
+        rec.place(GalleryLayout.ARENA_MARQUEE, ModBlocks.MARQUEE_SCREEN.get().defaultBlockState()
+                .setValue(ArcadeBlockProperties.FACING, Direction.SOUTH)
+                .setValue(ArcadeBlockProperties.SCALE, GalleryLayout.MARQUEE_SCALE));
+        List<Block> cups = List.of(ModBlocks.CHAMPIONS_CUP.get(), ModBlocks.CHAMPIONS_CUP_SILVER.get(),
+                ModBlocks.CHAMPIONS_CUP_BRONZE.get());
+        for (int i = 0; i < cups.size(); i++) {
+            Offset at = GalleryLayout.cups().get(i);
+            rec.place(new Offset(at.dx(), at.dy() - 1, at.dz()), Blocks.POLISHED_BLACKSTONE.defaultBlockState());
+            rec.place(at, cups.get(i).defaultBlockState().setValue(ArcadeBlockProperties.FACING, Direction.SOUTH));
+        }
+        return host;
     }
 
     /**
@@ -340,9 +385,12 @@ public final class GalleryCommands {
     /** Blocks with contents in the footprint that no gallery placed (the build would erase them). */
     private static int occupied(ServerLevel level, GalleryStore store, String dimension, BlockPos origin) {
         int n = 0;
-        for (int dx = GalleryLayout.MIN_DX; dx <= GalleryLayout.MAX_DX; dx++) {
+        for (int dx = GalleryLayout.MIN_DX; dx <= GalleryLayout.WING_MAX_DX; dx++) {
             for (int dz = GalleryLayout.MIN_DZ; dz <= GalleryLayout.MAX_DZ; dz++) {
                 for (int dy = GalleryLayout.STRIP_DY; dy <= GalleryLayout.CEILING_DY; dy++) {
+                    if (!GalleryLayout.inFootprint(dx, dy, dz)) {
+                        continue;
+                    }
                     BlockPos pos = origin.offset(dx, dy, dz);
                     BlockEntity be = level.getBlockEntity(pos);
                     if (be != null && !store.placedAt(dimension, pos.asLong())) {

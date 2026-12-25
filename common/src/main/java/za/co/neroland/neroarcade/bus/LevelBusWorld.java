@@ -6,6 +6,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import za.co.neroland.neroarcade.block.ArcadeCabinetBlock;
+import za.co.neroland.neroarcade.block.ArenaPadBlock;
+import za.co.neroland.neroarcade.block.HoloProjectorBlock;
+import za.co.neroland.neroarcade.block.TournamentDeskBlock;
 import za.co.neroland.neroarcade.block.LinkBusBlock;
 import za.co.neroland.neroarcade.block.LinkCableBlock;
 import za.co.neroland.neroarcade.block.MarqueeScreenBlock;
@@ -42,6 +45,15 @@ public final class LevelBusWorld implements BusWorld {
         }
         if (block instanceof MarqueeScreenBlock) {
             return BusNode.MARQUEE;
+        }
+        if (block instanceof ArenaPadBlock) {
+            return BusNode.PAD;
+        }
+        if (block instanceof HoloProjectorBlock) {
+            return BusNode.PROJECTOR;
+        }
+        if (block instanceof TournamentDeskBlock) {
+            return BusNode.DESK;
         }
         return BusNode.NONE;
     }

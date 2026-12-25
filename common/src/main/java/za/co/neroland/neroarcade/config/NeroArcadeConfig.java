@@ -140,6 +140,17 @@ public final class NeroArcadeConfig {
             "economy.downloadPrice", 0, 0, 10_000, true,
             "price of one Arcade Exchange download, paid to the author (0 = free)");
 
+    public static final ConfigValue<Integer> ECONOMY_TOURNAMENT_POT_MAX = SCHEMA.intRange(
+            "economy.tournamentPotMax", 0, 0, 1_000_000, true,
+            "largest prize pot an organiser may put up at a Tournament Desk, paid from their own balance to the "
+                    + "winner through NeroEconomy (0 = no prize pots)");
+
+    // --- Tournaments (tournament.*) -------------------------------------------------
+
+    public static final ConfigValue<Boolean> TOURNAMENTS_ENABLED = SCHEMA.bool(
+            "tournament.enabled", true, true,
+            "if false, Tournament Desks open no sign-ups");
+
     // --- Privacy (privacy.*) -------------------------------------------------------
 
     // !!! HARD CAP: 365 DAYS. DO NOT RAISE THE MAXIMUMS BELOW. !!!

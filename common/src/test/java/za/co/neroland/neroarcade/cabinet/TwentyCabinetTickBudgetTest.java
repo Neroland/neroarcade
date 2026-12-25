@@ -31,7 +31,7 @@ import za.co.neroland.neroarcade.runtime.ShippedReplays;
  *   <li>20 awake solo hosts running the solo example cartridges, each with a seated player and four spectators
  *       (snapshots encoded and "sent" every snapshot interval), for 30 s of play: the server cost per tick for all
  *       twenty.</li>
- *   <li>Hub rediscovery on a full bus (16 cables, 4 cabinets, 4 marquees): the cost of one walk, which each hub
+ *   <li>Hub rediscovery on a full bus (48 cables, 4 cabinets, 4 marquees): the cost of one walk, which each hub
  *       pays once a second.</li>
  * </ul>
  */

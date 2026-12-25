@@ -17,6 +17,7 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 //?}
 
 import za.co.neroland.neroarcade.NeroArcadeCommon;
+import za.co.neroland.neroarcade.item.CupEngraving;
 import za.co.neroland.neroarcade.item.StoredCartridge;
 
 /**
@@ -44,8 +45,15 @@ public final class ModDataComponents {
                     .persistent(StoredCartridge.CODEC)
                     .build());
 
+    /** What a Champion's Cup says ({@link CupEngraving}): a game title, and a name only with credit on. */
+    private static final RegistryEntry<DataComponentType<CupEngraving>> CUP_ENGRAVING =
+            COMPONENTS.register("cup_engraving", key -> DataComponentType.<CupEngraving>builder()
+                    .persistent(CupEngraving.CODEC)
+                    .build());
+
     //?} else {
-    /*private static final String MODULE_ID = "neroarcade:module_id";
+    /*private static final String CUP_ENGRAVING = "neroarcade:cup_engraving";
+    private static final String MODULE_ID = "neroarcade:module_id";
     private static final String GAME_DEF = "neroarcade:game_def";
     *///?}
 
@@ -85,6 +93,34 @@ public final class ModDataComponents {
         /*CompoundTag tag = stack.getTag();
         return tag != null && tag.contains(MODULE_ID, Tag.TAG_STRING)
                 ? Identifier.tryParse(tag.getString(MODULE_ID)) : null;
+        *///?}
+    }
+
+    public static void writeCup(ItemStack stack, CupEngraving engraving) {
+        if (engraving.blank()) {
+            return;
+        }
+        //? if >=1.20.5 {
+        stack.set(CUP_ENGRAVING.get(), engraving);
+        //?} else {
+        /*CompoundTag cup = new CompoundTag();
+        cup.putString("name", engraving.name());
+        cup.putString("game", engraving.game());
+        stack.getOrCreateTag().put(CUP_ENGRAVING, cup);
+        *///?}
+    }
+
+    /** A cup's engraving, or {@link CupEngraving#BLANK}. */
+    public static CupEngraving readCup(ItemStack stack) {
+        //? if >=1.20.5 {
+        return stack.getOrDefault(CUP_ENGRAVING.get(), CupEngraving.BLANK);
+        //?} else {
+        /*CompoundTag tag = stack.getTag();
+        if (tag == null || !tag.contains(CUP_ENGRAVING, Tag.TAG_COMPOUND)) {
+            return CupEngraving.BLANK;
+        }
+        CompoundTag cup = tag.getCompound(CUP_ENGRAVING);
+        return new CupEngraving(cup.getString("name"), cup.getString("game"));
         *///?}
     }
 

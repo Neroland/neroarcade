@@ -111,6 +111,12 @@ public final class ModCreativeTab {
         add(ModItems.MARQUEE_SCREEN);
         add(ModItems.LINK_BUS);
         add(ModItems.LINK_CABLE);
+        add(ModItems.HOLO_PROJECTOR);
+        add(ModItems.ARENA_PAD);
+        add(ModItems.TOURNAMENT_DESK);
+        add(ModItems.CHAMPIONS_CUP);
+        add(ModItems.CHAMPIONS_CUP_SILVER);
+        add(ModItems.CHAMPIONS_CUP_BRONZE);
         add(ModItems.BLANK_CARTRIDGE);
         add(ModItems.BLANK_CHIP);
     }

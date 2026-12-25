@@ -8,6 +8,18 @@
     {
       "id": "neroarcade:blank_cartridge",
       "required": false
+    },
+    {
+      "id": "neroarcade:champions_cup",
+      "required": false
+    },
+    {
+      "id": "neroarcade:champions_cup_silver",
+      "required": false
+    },
+    {
+      "id": "neroarcade:champions_cup_bronze",
+      "required": false
     }
   ]
 }

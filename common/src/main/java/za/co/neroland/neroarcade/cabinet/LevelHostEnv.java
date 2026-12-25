@@ -15,6 +15,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
+import za.co.neroland.neroarcade.arena.ArenaFootprint;
+import za.co.neroland.neroarcade.bus.HoloProjectorBlockEntity;
 import za.co.neroland.neroarcade.platform.Services;
 import za.co.neroland.neroarcade.runtime.Budgets;
 
@@ -60,7 +62,23 @@ public final class LevelHostEnv implements HostEnv {
         }
         Set<UUID> out = new LinkedHashSet<>(viewers(level, centre));
         for (BlockPos screen : others) {
-            out.addAll(viewers(level, Vec3.atCenterOf(screen)));
+            ArenaFootprint arena = level.isLoaded(screen)
+                    && level.getBlockEntity(screen) instanceof HoloProjectorBlockEntity projector
+                            ? projector.footprint() : null;
+            out.addAll(arena == null ? viewers(level, Vec3.atCenterOf(screen)) : viewers(level, arena));
+        }
+        return out;
+    }
+
+    /** UUIDs of the players in {@code level} within {@code screenRenderRange} of the arena's edge. */
+    private static List<UUID> viewers(ServerLevel level, ArenaFootprint arena) {
+        double range = Budgets.screenRenderRange();
+        List<UUID> out = new ArrayList<>();
+        for (ServerPlayer player : level.players()) {
+            if (!player.isSpectator()
+                    && arena.distanceToSqr(player.getX(), player.getY(), player.getZ()) <= range * range) {
+                out.add(player.getUUID());
+            }
         }
         return out;
     }

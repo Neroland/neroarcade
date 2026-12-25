@@ -21,4 +21,9 @@ public interface SeatHolder {
 
     /** Counts an input packet addressed here by someone who holds no seat here (spectator, wrong player). */
     void countRejectedInput();
+
+    /** False when the server works out this seat's input itself (an Arena Pad), so input packets are ignored. */
+    default boolean acceptsInputPackets() {
+        return true;
+    }
 }

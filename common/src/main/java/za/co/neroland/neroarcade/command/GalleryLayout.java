@@ -1,7 +1,9 @@
 package za.co.neroland.neroarcade.command;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -19,6 +21,9 @@ import java.util.Set;
  *   -4..-25   W cabinets (22, facing east) | aisle: cyan cable strip under a glass line at x 0 | E cabinets (21)
  *             a floor sign in front of each cabinet: cartridge title + chip name in the slot colour
  *   -3    entrance (open)
+ *   east of the hall, sharing its wall: the Holo-Arena wing (dx 8..26, dz -23..-3), open to the front like the hall:
+ *         a 16x16 arena around a Holo-Projector, two Arena Pads, a linked cabinet, a Tournament Desk under a Marquee
+ *         Screen and the three Champion's Cups; its cables run under the floor
  *    0    operator; the capture camera stands at dz +9, 3 up, looking down the aisle
  *         dx -7                   0                    +7
  * </pre>
@@ -30,8 +35,11 @@ public final class GalleryLayout {
 
     public static final int MIN_DX = -7;
     public static final int MAX_DX = 7;
-    public static final int MIN_DZ = -31;
+    public static final int MIN_DZ = -32;
     public static final int MAX_DZ = -3;
+    /** The Holo-Arena wing east of the hall. */
+    public static final int WING_MAX_DX = 26;
+    public static final int WING_MIN_DZ = -23;
     public static final int CEILING_DY = 6;
     /** The aisle strip runs one layer under the floor, seen through a glass line in it (nobody trips on it). */
     public static final int STRIP_DY = -1;
@@ -79,7 +87,9 @@ public final class GalleryLayout {
     // --- the shell -------------------------------------------------------------------------------------
 
     public static boolean inFootprint(int dx, int dy, int dz) {
-        return dx >= MIN_DX && dx <= MAX_DX && dz >= MIN_DZ && dz <= MAX_DZ && dy >= STRIP_DY && dy <= CEILING_DY;
+        return dy >= STRIP_DY && dy <= CEILING_DY && dz <= MAX_DZ
+                && (dx >= MIN_DX && dx <= MAX_DX && dz >= MIN_DZ
+                        || dx > MAX_DX && dx <= WING_MAX_DX && dz >= WING_MIN_DZ - 1);
     }
 
     /** A floor cell over the aisle strip: glass, so the cyan cable below shows. */
@@ -87,9 +97,13 @@ public final class GalleryLayout {
         return dx == 0 && dz <= ROW_FRONT_DZ && dz >= ROW_FRONT_DZ - (WEST_COUNT - 1);
     }
 
-    /** A wall cell: the two side walls and the back wall, between floor and ceiling. */
+    /**
+     * A wall cell of the hall or the wing: side walls and back walls, between floor and ceiling. A back wall is two
+     * thick, because cables stand in its inner layer and are thinner than a block.
+     */
     public static boolean wall(int dx, int dy, int dz) {
-        return dy >= 1 && dy < CEILING_DY && (dx == MIN_DX || dx == MAX_DX || dz == MIN_DZ);
+        return dy >= 1 && dy < CEILING_DY && (dx == MIN_DX || dx == MAX_DX || dx == WING_MAX_DX
+                || dz <= (dx > MAX_DX ? WING_MIN_DZ : LINK_CABLE_DZ));
     }
 
     // --- the chip cabinets -----------------------------------------------------------------------------
@@ -169,6 +183,62 @@ public final class GalleryLayout {
         return out;
     }
 
+    // --- the Holo-Arena wing ---------------------------------------------------------------------------
+
+    /** The two-player example the arena runs; its 16 x 16 board fills the wing's floor. */
+    public static final String ARENA_CARTRIDGE = "paddle_duel";
+    public static final int ARENA_SIDE = 16;
+    /** Set into the floor, so the arena covers dx 9..24, dz -21..-6. */
+    public static final Offset PROJECTOR = new Offset(17, 0, -13);
+    public static final Offset ARENA_CABINET = new Offset(15, 1, -22);
+    public static final Offset DESK = new Offset(17, 1, -22);
+    public static final Offset ARENA_MARQUEE = new Offset(17, 3, -22);
+    public static final Offset ARENA_HUB = new Offset(19, 1, WING_MIN_DZ);
+    private static final int PADS_DZ = -5;
+
+    public static List<Offset> arenaPads() {
+        return List.of(new Offset(15, 1, PADS_DZ), new Offset(19, 1, PADS_DZ));
+    }
+
+    /** Gold, silver and bronze on their plinths, left to right. */
+    public static List<Offset> cups() {
+        return List.of(new Offset(22, 2, -22), new Offset(23, 2, -22), new Offset(24, 2, -22));
+    }
+
+    /** From the hub along the back wall, up to the marquee, and under the floor to the projector and the pads. */
+    public static List<Cable> arenaCables() {
+        Set<Offset> run = new LinkedHashSet<>();
+        for (int dx = ARENA_CABINET.dx(); dx < ARENA_HUB.dx(); dx++) {
+            run.add(new Offset(dx, 1, WING_MIN_DZ));
+        }
+        for (int dy = STRIP_DY; dy <= ARENA_MARQUEE.dy(); dy++) {
+            run.add(new Offset(DESK.dx(), dy, WING_MIN_DZ));
+        }
+        for (int dz = WING_MIN_DZ; dz <= PADS_DZ; dz++) {
+            run.add(new Offset(PROJECTOR.dx(), STRIP_DY, dz));
+        }
+        for (Offset pad : arenaPads()) {
+            int step = Integer.signum(pad.dx() - PROJECTOR.dx());
+            for (int dx = PROJECTOR.dx() + step; dx != pad.dx() + step; dx += step) {
+                run.add(new Offset(dx, STRIP_DY, PADS_DZ));
+            }
+            run.add(new Offset(pad.dx(), 0, PADS_DZ));
+        }
+        Set<Offset> joined = new HashSet<>(run);
+        joined.addAll(List.of(PROJECTOR, ARENA_CABINET, DESK, ARENA_MARQUEE, ARENA_HUB));
+        joined.addAll(arenaPads());
+        List<Cable> out = new ArrayList<>();
+        for (Offset o : run) {
+            out.add(new Cable(o, joined.contains(new Offset(o.dx(), o.dy(), o.dz() - 1)),
+                    joined.contains(new Offset(o.dx(), o.dy(), o.dz() + 1)),
+                    joined.contains(new Offset(o.dx() + 1, o.dy(), o.dz())),
+                    joined.contains(new Offset(o.dx() - 1, o.dy(), o.dz())),
+                    joined.contains(new Offset(o.dx(), o.dy() + 1, o.dz())),
+                    joined.contains(new Offset(o.dx(), o.dy() - 1, o.dz()))));
+        }
+        return out;
+    }
+
     // --- the aisle strip and the lights ----------------------------------------------------------------
 
     /** The cyan strip down the aisle: active Link Cable under the floor's glass line, never touching a hub. */
@@ -191,6 +261,11 @@ public final class GalleryLayout {
         }
         out.add(new Offset(-5, CEILING_DY - 1, -28));
         out.add(new Offset(1, CEILING_DY - 1, -29));
+        for (int dx : new int[] {9, 25}) {
+            for (int dz : new int[] {-22, -13, -4}) {
+                out.add(new Offset(dx, CEILING_DY - 1, dz));
+            }
+        }
         return out;
     }
 
@@ -206,7 +281,9 @@ public final class GalleryLayout {
             new Shot("aisle_west", 1.5, 2.6, -6, WEST_DX, 2, -14),
             new Shot("aisle_east", -1.5, 2.6, -6, EAST_DX, 2, -14),
             new Shot("link_row", 0.5, 3.2, -24, 0.5, 3, LINK_DZ),
-            new Shot("workshop", -1, 3.4, -24, BENCH.dx(), 2.5, DUPLICATOR.dz()));
+            new Shot("workshop", -1, 3.4, -24, BENCH.dx(), 2.5, DUPLICATOR.dz()),
+            new Shot("holo_arena", 17, 4.2, 1, 17, 0.5, -14),
+            new Shot("tournament_desk", 19.5, 2.2, -17, 18.5, 1.8, -22));
 
     /** The pose the budget frame is measured from (the hero frame: the most screens in view). */
     public static final String BUDGET_SHOT = "hero";

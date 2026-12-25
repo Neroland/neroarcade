@@ -65,7 +65,7 @@ import za.co.neroland.neroarcade.runtime.SeatInput;
  * Teardown with world access lives in {@link #preRemoveSideEffects} (real removal only); {@link #setRemoved} (also
  * chunk unload) stays world-inert.
  */
-public class ArcadeCabinetBlockEntity extends BlockEntity implements SeatHolder {
+public class ArcadeCabinetBlockEntity extends BlockEntity implements SeatHolder, BusSeatNode {
 
     private static final String KEY_CARTRIDGE = "cartridge";
     private static final String KEY_BUS = "bus";
@@ -371,7 +371,7 @@ public class ArcadeCabinetBlockEntity extends BlockEntity implements SeatHolder 
     }
 
     /** Takes the cartridge out, ending any match and dropping the seat. */
-    ItemStack takeCartridge() {
+    public ItemStack takeCartridge() {
         ItemStack out = cartridge;
         sleepNow(DropReason.BROKEN);
         cartridge = ItemStack.EMPTY;
@@ -407,7 +407,9 @@ public class ArcadeCabinetBlockEntity extends BlockEntity implements SeatHolder 
         /** A hot-seat game is played at the host cabinet only. */
         HOT_SEAT_HOST,
         /** Coin-op refused the charge; nothing was bound. */
-        UNPAID
+        UNPAID,
+        /** A tournament runs on this bus and this player has not been called. */
+        RESERVED
     }
 
     SeatResult seat(ServerPlayer player) {
@@ -442,35 +444,54 @@ public class ArcadeCabinetBlockEntity extends BlockEntity implements SeatHolder 
             return SeatResult.HOT_SEAT_HOST;
         }
         int index = role == BusRole.NODE ? busSeatIndex : 0;
-        MatchHost current = hostBe.host;
+        return hostBe.seatAt(serverLevel, player, index, false, seatKey(serverLevel), worldPosition, pay,
+                taken -> seat = taken);
+    }
+
+    /**
+     * Seats {@code player}, who sits at the block {@code at}, in the match this cabinet hosts: wakes the host (or
+     * queues it at the awake cap), checks a running tournament's call, then binds.
+     *
+     * @param index    the bus seat of that block
+     * @param anyFree  when that seat is taken or the game has fewer seats, take the lowest free one instead (an
+     *                 Arena Pad: a one-player game is played from any pad)
+     * @param onSeated receives the seat once it is bound
+     */
+    SeatResult seatAt(ServerLevel serverLevel, ServerPlayer player, int index, boolean anyFree,
+            SeatRegistry.SeatKey key, BlockPos at, java.util.function.BooleanSupplier pay,
+            java.util.function.Consumer<Seat> onSeated) {
+        MatchHost current = host;
         if (current != null && current.phase().running() && !current.hotSeat()) {
             return SeatResult.IN_PROGRESS;
         }
-        if (!hostBe.awake) {
-            AwakeCabinets.Grant grant = AwakeCabinets.SERVER.request(hostBe);
+        if (!za.co.neroland.neroarcade.tournament.TournamentDesks.mayPlay(serverLevel, busId, player.getUUID())) {
+            return SeatResult.RESERVED;
+        }
+        if (!awake) {
+            AwakeCabinets.Grant grant = AwakeCabinets.SERVER.request(this);
             if (grant == AwakeCabinets.Grant.QUEUED) {
-                hostBe.queued = true;
-                hostBe.queuedFor = player.getUUID();
+                queued = true;
+                queuedFor = player.getUUID();
                 return SeatResult.QUEUED;
             }
-            hostBe.awake = true;
-            hostBe.queued = false;
+            awake = true;
+            queued = false;
         }
-        if (hostBe.host == null && !hostBe.startHost(serverLevel)) {
+        if (host == null && !startHost(serverLevel)) {
             return SeatResult.NOT_READY;
         }
-        current = hostBe.host;
-        if (index < 0 || index >= current.seatCount()) {
-            return SeatResult.NO_SEAT_HERE;
+        current = host;
+        int chosen = anyFree ? SeatTake.freeSeat(current, index) : index;
+        if (chosen < 0 || chosen >= current.seatCount()) {
+            return anyFree ? SeatResult.TAKEN : SeatResult.NO_SEAT_HERE;
         }
-        Seat candidate = new Seat(index, player.getUUID(), serverLevel.getGameTime(), worldPosition);
-        SeatResult bound = SeatTake.payThenBind(SeatRegistry.SERVER, seatKey(serverLevel), current, index, candidate,
-                pay);
+        Seat candidate = new Seat(chosen, player.getUUID(), serverLevel.getGameTime(), at);
+        SeatResult bound = SeatTake.payThenBind(SeatRegistry.SERVER, key, current, chosen, candidate, pay);
         if (bound != SeatResult.SEATED) {
             return bound;
         }
-        seat = candidate;
-        hostBe.sleep.reset();
+        onSeated.accept(candidate);
+        sleep.reset();
         return SeatResult.SEATED;
     }
 

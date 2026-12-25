@@ -52,6 +52,16 @@
       "quest": "neroarcade:insert_coin/high_score",
       "x": 6,
       "y": 3
+    },
+    {
+      "quest": "neroarcade:insert_coin/larger_than_life",
+      "x": 8,
+      "y": 1
+    },
+    {
+      "quest": "neroarcade:insert_coin/champion",
+      "x": 10,
+      "y": -1
     }
   ]
 }

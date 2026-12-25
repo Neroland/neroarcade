@@ -19,7 +19,7 @@ public final class SeatPackets {
     /** {@code SeatInputPayload}: gate (UUID, match id, rate) then latch; every refusal is silent and counted. */
     public static void onInput(SeatInputPayload payload, ServerPlayer player) {
         SeatHolder holder = holderAt(player, payload.cabinet());
-        if (holder == null) {
+        if (holder == null || !holder.acceptsInputPackets()) {
             return;
         }
         MatchHost host = holder.matchHost();

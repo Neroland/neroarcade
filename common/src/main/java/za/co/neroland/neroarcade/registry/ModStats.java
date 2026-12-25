@@ -21,6 +21,10 @@ public final class ModStats {
     public static final RegistryEntry<Identifier> MATCHES_WON = STATS.register("matches_won",
             key -> Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "matches_won"));
 
+    /** Tournaments the player won. */
+    public static final RegistryEntry<Identifier> TOURNAMENTS_WON = STATS.register("tournaments_won",
+            key -> Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID, "tournaments_won"));
+
     private ModStats() {
     }
 

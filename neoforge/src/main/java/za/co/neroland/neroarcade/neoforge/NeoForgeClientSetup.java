@@ -32,11 +32,14 @@ import za.co.neroland.neroarcade.client.input.ArcadeKeys;
 import za.co.neroland.neroarcade.client.render.ArcadeCabinetRenderer;
 import za.co.neroland.neroarcade.client.render.DuplicatorRenderer;
 import za.co.neroland.neroarcade.client.render.ExchangeRenderer;
+import za.co.neroland.neroarcade.client.render.HoloProjectorRenderer;
 import za.co.neroland.neroarcade.client.render.GameBenchRenderer;
 import za.co.neroland.neroarcade.client.render.MarqueeScreenRenderer;
+import za.co.neroland.neroarcade.client.render.TournamentDeskRenderer;
 import za.co.neroland.neroarcade.client.screen.DuplicatorScreen;
 import za.co.neroland.neroarcade.client.screen.ExchangeScreen;
 import za.co.neroland.neroarcade.client.screen.GameBenchScreen;
+import za.co.neroland.neroarcade.client.screen.TournamentDeskScreen;
 import za.co.neroland.neroarcade.network.ArcadeNetwork;
 import za.co.neroland.neroarcade.registry.ModBlockEntities;
 import za.co.neroland.neroarcade.registry.ModMenus;
@@ -61,6 +64,7 @@ public final class NeoForgeClientSetup {
             event.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             event.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
             event.register(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+            event.register(ModMenus.TOURNAMENT_DESK.get(), TournamentDeskScreen::new);
         });
         *///?} else {
         /*// NeoForge 20.2 / 20.3 have no RegisterMenuScreensEvent: screens go through vanilla MenuScreens in client setup.
@@ -68,6 +72,7 @@ public final class NeoForgeClientSetup {
             net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
             net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(ModMenus.TOURNAMENT_DESK.get(), TournamentDeskScreen::new);
         }));
         *///?}
         //? if <26.4 {
@@ -77,6 +82,8 @@ public final class NeoForgeClientSetup {
             event.registerBlockEntityRenderer(ModBlockEntities.GAME_BENCH.get(), ctx -> new GameBenchRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
+            event.registerBlockEntityRenderer(ModBlockEntities.HOLO_PROJECTOR.get(), ctx -> new HoloProjectorRenderer());
+            event.registerBlockEntityRenderer(ModBlockEntities.TOURNAMENT_DESK.get(), ctx -> new TournamentDeskRenderer());
         });
         *///?}
         //? if >=26.4 {
@@ -122,6 +129,7 @@ public final class NeoForgeClientSetup {
             menuScreen(helper, ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             menuScreen(helper, ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
             menuScreen(helper, ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+            menuScreen(helper, ModMenus.TOURNAMENT_DESK.get(), TournamentDeskScreen::new);
         });
         event.register(net.minecraft.client.core.registries.ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> {
             blockEntityRenderer(helper, ModBlockEntities.ARCADE_CABINET.get(), ctx -> new ArcadeCabinetRenderer());
@@ -129,6 +137,8 @@ public final class NeoForgeClientSetup {
             blockEntityRenderer(helper, ModBlockEntities.GAME_BENCH.get(), ctx -> new GameBenchRenderer());
             blockEntityRenderer(helper, ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
             blockEntityRenderer(helper, ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
+            blockEntityRenderer(helper, ModBlockEntities.HOLO_PROJECTOR.get(), ctx -> new HoloProjectorRenderer());
+            blockEntityRenderer(helper, ModBlockEntities.TOURNAMENT_DESK.get(), ctx -> new TournamentDeskRenderer());
         });
     }
 

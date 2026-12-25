@@ -25,10 +25,11 @@ import za.co.neroland.neroarcade.exchange.Draft;
 import za.co.neroland.neroarcade.exchange.GenreTags;
 import za.co.neroland.neroarcade.exchange.Listing;
 import za.co.neroland.neroarcade.game.GameDef;
+import za.co.neroland.neroarcade.tournament.Tournament;
 
 /**
- * The five sections of 007 §2: {@code library}, {@code leaderboard?cartridge=}, {@code cabinets}, {@code events},
- * {@code wiki}. Every section is computed for the requesting player only: nothing iterates players, nothing carries
+ * The six sections: {@code library}, {@code leaderboard?cartridge=}, {@code cabinets}, {@code events},
+ * {@code wiki} (007 §2) and, since schema 2, {@code tournament}. Every section is computed for the requesting player only: nothing iterates players, nothing carries
  * a UUID or a coordinate, and other players appear only as an opted-in leaderboard name (or {@code null}).
  *
  * <p>Boards are keyed by <b>cartridge id</b> (owner decision): {@code leaderboard?cartridge=<id>} takes a cartridge
@@ -42,6 +43,7 @@ final class ArcadeSnapshotProvider implements LinkSnapshotProvider {
     static final int LIBRARY_BUDGET = 12 * 1024;
     static final int LEADERBOARD_ROWS = LeaderboardTable.RECORD_WINDOW;
     static final int CABINETS_MAX = 4;
+    static final int TOURNAMENTS_MAX = 4;
 
     private final ArcadeLinkContext ctx;
     private final ArcadeEvents.Pipeline events;
@@ -80,6 +82,7 @@ final class ArcadeSnapshotProvider implements LinkSnapshotProvider {
                 case NeroArcadeLinkModule.SECTION_CABINETS -> cabinets(playerId);
                 case NeroArcadeLinkModule.SECTION_EVENTS -> events(playerId, params);
                 case NeroArcadeLinkModule.SECTION_WIKI -> wiki(params);
+                case NeroArcadeLinkModule.SECTION_TOURNAMENT -> tournament(playerId);
                 default -> error("unknown section");
             };
         } catch (RuntimeException | LinkageError e) {
@@ -395,6 +398,42 @@ final class ArcadeSnapshotProvider implements LinkSnapshotProvider {
             list.add(row);
         }
         out.add("cabinets", list);
+        return out;
+    }
+
+    // --- tournament -------------------------------------------------------------------------------
+
+    /** Only tournaments the requester signed up for: counts, and the requester's own number and place. */
+    JsonObject tournament(UUID player) {
+        JsonObject out = new JsonObject();
+        out.addProperty("asOf", ctx.nowMillis());
+        JsonArray list = new JsonArray();
+        for (ArcadeLinkContext.TournamentInfo t : ctx.tournamentsOf(player)) {
+            if (list.size() >= TOURNAMENTS_MAX) {
+                break;
+            }
+            JsonObject row = new JsonObject();
+            row.addProperty("dimension", ArcadePushCopy.dimensionName(t.dimensionId()));
+            row.addProperty("title", ArcadePushCopy.safeTitle(t.title()));
+            row.addProperty("phase", t.phase());
+            row.addProperty("format", t.format());
+            row.addProperty("round", t.round());
+            row.addProperty("rounds", t.rounds());
+            row.addProperty("entrants", t.entrants());
+            row.addProperty("entrantsMax", Tournament.MAX_ENTRANTS);
+            row.addProperty("secondsLeft", t.secondsLeft());
+            JsonObject you = new JsonObject();
+            you.addProperty("number", t.number());
+            if (t.place() > 0) {
+                you.addProperty("place", t.place());
+            } else {
+                you.add("place", JsonNull.INSTANCE);
+            }
+            you.addProperty("called", t.called());
+            row.add("you", you);
+            list.add(row);
+        }
+        out.add("tournaments", list);
         return out;
     }
 

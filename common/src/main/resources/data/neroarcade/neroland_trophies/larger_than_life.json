@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "neroarcade:holo_projector",
+  "tier": "silver",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "neroarcade:first_arena_match"
+  },
+  "hidden": false,
+  "title": "trophy.neroarcade.larger_than_life.title",
+  "description": "trophy.neroarcade.larger_than_life.description",
+  "requires_mod": "neroarcade",
+  "category": "neroarcade",
+  "order": 80
+}

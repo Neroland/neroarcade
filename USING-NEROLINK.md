@@ -8,13 +8,13 @@ It is registered as the **last** step of `NeroArcadeCommon.init()` (step 8) and 
 
 Versions: the module compiles against the link API of Neroland Core 1.15.0. Any NeroLink bridge that serves Core's
 link registry can serve it; rich notification text needs NeroLink 1.1.0 or newer (see Events). The module's schema
-version is 1.
+version is 2 (0.11.0 added the `tournament` section).
 
 Code: `common/src/main/java/za/co/neroland/neroarcade/link/`.
 
 | Class | Role |
 |---|---|
-| `NeroArcadeLinkModule` | module id `neroarcade`, schema 1, five sections, two actions; registers the `"link"` eraser first |
+| `NeroArcadeLinkModule` | module id `neroarcade`, schema 2, six sections, two actions; registers the `"link"` eraser first |
 | `ArcadeSnapshotProvider` | the sections (requester-scoped) |
 | `ArcadeActionHandler` | the actions (server thread, rate-limited, idempotent by `requestId`) |
 | `ArcadeEvents` | topic `neroarcade.events`, notification windows, the daily download digest, the `events` ring |
@@ -48,6 +48,13 @@ event times are milliseconds. Strings that reach a phone are cleaned again (cont
 - **`cabinets`**: only the cabinet you are seated at right now (empty otherwise): `label`
   (`<dimension> · Solo cabinet` or `<dimension> · Linked hall (N cabinets)`), `role` (`host` | `seat`), `seat`,
   `phase`, `multiplayer`, `seats`, `cartridge.{id,lineageRoot,title}` or `null`. Never a coordinate.
+- **`tournament`** (since schema 2): only the tournaments you signed up for at a Tournament Desk that is loaded right
+  now (empty otherwise, at most 4): `tournaments[]` with `dimension` (display name), `title`, `phase` = `SIGN_UP` |
+  `RUNNING` | `DONE`, `format` = `KNOCKOUT` | `SCORE_ATTACK`, `round` (1-based, 0 outside `RUNNING`), `rounds` (0 before
+  the start), `entrants`, `entrantsMax`, `secondsLeft` (until sign-up closes or the called players forfeit) and
+  `you.{number,place,called}`: your entrant number, your place (1 to 3, or `null`) and whether you are up now. No other
+  entrant appears in any form but the count: no name, no UUID, no coordinate. An older NeroArcade does not list this
+  section.
 - **`events`** (`?limit=20`): your last 20 events, newest first, `{topic, at, payload}`. Memory only; serves the
   WebSocket on-subscribe snapshot of `neroarcade.events`.
 - **`wiki`**: WIKI CONTRACT v1 — the pages of the in-repo `wiki/` folder, bundled with a generated `index.json`.

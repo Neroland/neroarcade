@@ -5,7 +5,8 @@
 NeroArcade is a Minecraft mod for building, playing and sharing mini games inside Minecraft. It is part of
 the Neroland mod family and is built on **Neroland Core**.
 
-**Status: 0.10.0 (`mod_version`; Core pin 1.37.3).** 0.10.0 adds `demo/NeroArcadeDemoModule`, the exhibit for Core's
+**Status: 0.11.0 (`mod_version`; Core pin 1.38.0).** 0.11.0 adds the Holo-Arena and tournaments (see "Holo-Arena and
+tournament invariants"). 0.10.0 adds `demo/NeroArcadeDemoModule`, the exhibit for Core's
 Nero Mods Demo world (`>=26.3` only; it places the gallery's link row through `GalleryCommands.placeLinkRow` and uses only
 shipped cartridges, so a changed `GalleryLayout` link row changes the exhibit; check it with `:fabric:26.4.1:captureDemo`,
 shots in `demo_shots.json`, images in `art/demo/`).
@@ -43,10 +44,12 @@ Common packages so far: `platform` (the `PlatformInfo` / `NetworkPlatform` / `Se
 | Package | What lives there |
 |---------|------------------|
 | `registry` | `ArcadeIds` (every registry path as a plain string), `ModDataComponents`, `ModItems`, `ModBlocks`, `ModBlockEntities`, `ModMenus`, `ModSounds`, `ModCreativeTab` |
-| `block` | The seven blocks, `ArcadeBlockProperties` (every blockstate property; `AssetContractTest` checks it against the JSONs), `TwoHighBlock` (1x2), `CabinetStatus`, `PadDirection` |
+| `block` | The thirteen blocks (three of them the Champion's Cups), `ArcadeBlockProperties` (every blockstate property; `AssetContractTest` checks it against the JSONs), `TwoHighBlock` (1x2), `CabinetStatus`, `PadDirection` |
 | `item` | `StoredCartridge` (the `neroarcade:game_def` value: canonical NBT, read through the validator), `CartridgeItem`, `ModuleChipItem` + `ModuleChips`, `CartridgeTint`, `ArcadeBlockItem` |
 | `cabinet` | `ArcadeCabinetBlockEntity` (solo / bus host / bus node, `BusRole`), `MatchHost` (phase machine, lobby + ready, packed runtime seats, the one board-write path), `HotSeat`, `Seat`, `SeatRegistry`, `InputGate`, `AwakeCabinets`, `SleepClock`, `HostEnv`/`LevelHostEnv`, `SeatHolder`, `SeatPackets`, `CabinetInteraction`, `BoardWriter`, `BusMatchResult` |
-| `bus` | Link Bus: `BusTopology` (pure flood fill: 16 cables, 4 cabinets, marquees), `BusElection` (pure host election), `BusAssignment` (pure sticky host + seat indexes), `BusRegistry` (runtime, per dimension: claims, dirty buses), `LinkBusBlockEntity` (discovery, roles, cable pulse, board pages), `MarqueeScreenBlockEntity`, `LevelBusWorld` |
+| `bus` | Link Bus: `BusTopology` (pure flood fill: 48 cables, 4 seats (cabinets or Arena Pads), marquees, a projector, a desk), `BusElection` (pure host election), `BusAssignment` (pure sticky host + seat indexes), `BusRegistry` (runtime, per dimension: claims, dirty buses), `LinkBusBlockEntity` (discovery, roles, cable pulse, board pages), `MarqueeScreenBlockEntity`, `HoloProjectorBlockEntity` (a viewer: draws nothing itself, comparator follows the match), `LevelBusWorld` |
+| `arena` | Pure: `ArenaFootprint` (which floor cells a game covers, shared by server and client), `WalkInput` (a walker's place turned into ordinary seat input bits). The Arena Pad's seat is `cabinet.ArenaPadBlockEntity`, a `BusSeatNode` like a cabinet |
+| `tournament` | `Tournament` (pure: sign-up, knockout or score attack, podium), `BracketView` / `BracketLayout` (numbers only), `DeskRules` (pure: which games fit), `DeskStatus`, `TournamentDeskBlockEntity`, `TournamentDeskMenu`, `TournamentDesks` (bus to desk, the `tournaments` eraser), `ChampionsCupBlockEntity` |
 | `exchange` | The Arcade Exchange: `KioskBoard` (the kiosk screen's rows: titles + hearts only), `ExchangeTable` (pure listings + drafts rules + NBT), `ExchangeStore` (SavedData via `SavedDataRecovery`, `"neroarcade:exchange"`; the Stage 7 read/draft API), `Listing`, `Draft`, `ExchangeHearts` (memory-only dedup + 20/h), `ExchangeRules` (author-or-op, title + chat filter), `ExchangePages` (page builder), `GenreTags`, `Exchange` (server ops, erasers, opt-out strip, hourly drafts sweep, play count), `ExchangeActions` (C2S handler, 4/s), `ExchangeMenu`, `ArcadeExchangeBlockEntity` |
 | `duplicator` | `DuplicatorRules` (pure), `CartridgeDuplicatorBlockEntity` (60-tick copy, `copying` state), `DuplicatorMenu` (`clickMenuButton` 0 = COPY) |
 | `progression` | `ArcadeMilestones` (threshold channels + player gates behind a `Sink`), `ArcadeMatchEnds` (the cabinet's `MatchListener`), `QuestHooks` (`neroarcade:hook/blank_cartridges`) |
@@ -328,6 +331,25 @@ and JVM. Desync is a defect, and `ReplayTest` pins final state hashes per exampl
   (`GallerySafetyScanTest`). Client command roots are `nsarcgallery` / `nsarcber`, never `neroarcade`.
 - **Not done:** hiding the vanilla hotbar and crosshair while seated — no sibling has a per-loader precedent yet
   (NeoForge `RenderGuiLayerEvent.Pre`, Forge overlay cancel, Fabric HUD element replacement); revisit with Stage 8.
+
+## Holo-Arena and tournament invariants (0.11.0)
+
+- **The arena is a drawing.** The Holo-Projector never places or changes a block and is never a seat or an input source.
+  Server (walking) and client (drawing) share `ArenaFootprint`; never compute a cell's place anywhere else.
+- **A walker is just another seat.** An Arena Pad latches the same input bits a cabinet sends (`WalkInput`), so replays,
+  hashes and boards are unchanged. The simulation never sees a player's position, and nothing stores it. Pads never host.
+- **Arena textures have their own pool.** `CabinetScreens` keeps 24 screen textures and, apart from them, 8 arena
+  textures, so a hall of cabinets cannot starve an arena. At most `RenderPlan.ARENAS_STANDING` (2) arenas show standing
+  figures; the rest are flat, as is one with blocks in its three blocks of air.
+- **One write path still.** The desk reads results from the match-end path and never writes a board.
+- **Entrants are memory only.** A desk saves its ten slots and the loan of its cartridge, never an entrant, the organiser
+  or the pot. A restart cancels the tournament. Screens, the link section and `neroarcade:tournament_finished` (scope = a
+  cartridge id) carry numbers, never a name or a UUID. The `tournaments` eraser takes a player out of a running one.
+- **The pot is the organiser's money**, off by default (`economy.tournamentPotMax=0`), paid through `CoinOp.payPot`. Never
+  add entry fees without an owner decision.
+- **Cups drop themselves in code** (`ChampionsCupBlockEntity.preRemoveSideEffects`, with the engraving); their loot tables
+  stay empty or they would drop twice. A cup carries a name only when the winner has credit on, never a UUID.
+- **New blocks need both loot table formats**: `resources/` and `resources-26.3/` (`RecipeFilesTest`).
 
 ## Conventions
 

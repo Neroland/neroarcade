@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "neroarcade:block/champions_cup_bronze"
+    },
+    "facing=east": {
+      "model": "neroarcade:block/champions_cup_bronze",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "neroarcade:block/champions_cup_bronze",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neroarcade:block/champions_cup_bronze",
+      "y": 270
+    }
+  }
+}

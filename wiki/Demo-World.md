@@ -22,11 +22,17 @@ make a new one whenever you want a fresh copy.
 | Arcade Cabinets | Serpent Garden, Gunner Ring and Stack Nine, each in its own cabinet | Right-click one with an empty hand to play |
 | Game Bench | A finished game in the rack, one chip of each slot on the wall | Open it, swap a chip and press **Test play** |
 | Cartridge Duplicator | An original and a stack of Blank Cartridges, ready to go | Open it and press **Copy** |
+| Holo-Arena | A game drawn on the floor, with an Arena Pad beside it | Step on the pad and jump when you are ready |
+| Tournament Desk | A score table and the three Champion's Cups | Open the desk to see how a tournament is run |
 | Arcade Exchange | The sixteen example games, listed for download | Put a Blank Cartridge in the tray and download one |
 
 Until someone sits down, the screens play recorded demos. The barrel beside the solo cabinets holds all sixteen example
 cartridges: sneak and right-click a cabinet with an empty hand to take its game out, then put another one in. The barrels
 beside the Game Bench hold every module chip, and the one beside the Exchange holds Blank Cartridges.
+
+![The Holo-Arena](https://raw.githubusercontent.com/Neroland/neroarcade/main/art/demo/neroarcade_demo_arena.png)
+
+![The Tournament Desk and the cups](https://raw.githubusercontent.com/Neroland/neroarcade/main/art/demo/neroarcade_demo_tournament.png)
 
 ![Four linked cabinets under a Marquee Screen](https://raw.githubusercontent.com/Neroland/neroarcade/main/art/demo/neroarcade_demo_link_row.png)
 

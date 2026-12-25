@@ -24,6 +24,8 @@ your feet (one step up from the ground you stand on), about 15 blocks wide and 2
 - **A workshop dais** with a Game Bench, a Cartridge Duplicator and an Arcade Exchange. The Exchange lists the sixteen
   example games with the credit "Gallery", so you can download and try them. Gallery listings do not count towards
   quests.
+- **A Holo-Arena wing**: a Holo-Projector with a game on the floor, Arena Pads, a Tournament Desk showing a bracket and
+  the three Champion's Cups.
 - **A link row**: four linked cabinets on a Link Bus under a Marquee Screen (scale 3). The marquee shows the link
   row's four-player demo mid-match with its score strip.
 
@@ -37,6 +39,8 @@ The build stops with a message, and changes nothing, when:
   so it can never delete an inventory.
 
 Building again while standing inside a gallery replaces that gallery.
+
+![The Holo-Arena wing](https://raw.githubusercontent.com/Neroland/neroarcade/main/art/gallery/neroarcade_gallery_10_holo_arena.png)
 
 ## Clearing it
 

@@ -7,6 +7,9 @@ import za.co.neroland.neroarcade.runtime.Cell;
 import za.co.neroland.neroarcade.runtime.Entities;
 import za.co.neroland.neroarcade.runtime.EntityKind;
 import za.co.neroland.neroarcade.runtime.MatchState;
+import za.co.neroland.neroarcade.tournament.BracketLayout;
+import za.co.neroland.neroarcade.tournament.BracketView;
+import za.co.neroland.neroarcade.tournament.Tournament;
 
 import static za.co.neroland.neroarcade.client.screen.ThemePalettes.BACKGROUND;
 import static za.co.neroland.neroarcade.client.screen.ThemePalettes.DANGER;
@@ -278,6 +281,144 @@ public final class ScreenRenderer {
         if (state.fogRadius() > 0) {
             drawFog(state, layout, positions);
         }
+    }
+
+    /** The Holo-Arena's floor: the board alone, its walls and figures stand on it. */
+    public void drawArenaFloor(MatchState state, EntityPositions positions) {
+        ArenaLayout layout = ArenaLayout.of(state.width(), state.height());
+        drawCells(state, layout);
+        if (state.fogRadius() > 0) {
+            drawFog(state, layout, positions);
+        }
+    }
+
+    /**
+     * Every sprite a game's figures use, as an 8x8 grid of 8 px sprites on holes: one pair of frames per seat, then
+     * the hazards, the pickups, the exit, the two shots and the marker. The order is the arena geometry's.
+     */
+    public void drawFigureAtlas(SpriteMap map) {
+        clear(ThemePalettes.TRANSPARENT);
+        int size = SpriteSheets.SPRITE;
+        for (int i = 0; i < size; i++) {
+            sprite(SpriteSheets.Sheet.PAWNS, map.pawnSprite() * 2 + (i & 1), i * size, 0, size, size, PAWN,
+                    seatColour(i / 2));
+        }
+        for (int i = 0; i < SpriteSheets.Sheet.HAZARDS.sprites() && i < 2 * size; i++) {
+            sprite(SpriteSheets.Sheet.HAZARDS, i, i % size * size, size + i / size * size, size, size, -1, -1);
+        }
+        for (int i = 0; i < SpriteSheets.Sheet.PICKUPS.sprites() && i < size; i++) {
+            sprite(SpriteSheets.Sheet.PICKUPS, i, i * size, 3 * size, size, size, -1, -1);
+        }
+        int row = 4 * size;
+        sprite(SpriteSheets.Sheet.TILES, SpriteSheets.TILE_EXIT, 0, row, size, size, -1, -1);
+        fill(size + 1, row + 1, size - 2, size - 2, FLASH);
+        fill(2 * size + 1, row + 1, size - 2, size - 2, HAZARD_HOT);
+        for (int i = 0; i < size; i++) {
+            put(3 * size + i, row, SIGNATURE);
+            put(3 * size + i, row + size - 1, SIGNATURE);
+            put(3 * size, row + i, SIGNATURE);
+            put(3 * size + size - 1, row + i, SIGNATURE);
+        }
+    }
+
+    /**
+     * A tournament on a screen: the knockout as a two-sided bracket of small tiles (the champion in the middle, the
+     * called pair blinking) or a score attack as a ranking, with one line under it saying what is happening.
+     */
+    public void drawBracket(BracketView view, int ticks) {
+        clear(BACKGROUND);
+        boolean blink = (ticks / 10) % 2 == 0;
+        switch (view.phase()) {
+            case SIGN_UP -> {
+                centred("SIGN UP", 3, SIGNATURE, 1);
+                centred(Integer.toString(view.entrants()), 18, FLASH, 3);
+                centred("ENTERED", 41, TEXT_DIM, 1);
+                centred(clock(view.secondsLeft()), 54, EXIT, 1);
+                return;
+            }
+            case RUNNING -> centred(view.format() == Tournament.Format.KNOCKOUT ? "KNOCKOUT" : "BEST SCORE", 2,
+                    SIGNATURE, 1);
+            case DONE -> centred("CHAMPION", 2, SIGNATURE, 1);
+        }
+        if (view.format() == Tournament.Format.KNOCKOUT) {
+            drawTree(view, blink);
+        } else {
+            drawRanking(view, blink);
+        }
+        if (view.phase() == Tournament.Phase.DONE) {
+            if (view.champion() > 0) {
+                centred("NO " + view.champion(), 55, blink ? FLASH : PICKUP_2, 1);
+            } else {
+                centred("NOBODY", 55, TEXT_DIM, 1);
+            }
+        } else if (view.first() > 0) {
+            centred(view.second() > 0 ? view.first() + " VS " + view.second() : "NO " + view.first(), 55, TEXT, 1);
+        }
+    }
+
+    /** A Tournament Desk with no tournament: an empty little bracket and the invitation. */
+    public void drawDeskIdle(int ticks) {
+        clear(BACKGROUND);
+        centred("TOURNEY", 6, SIGNATURE, 1);
+        int lit = (ticks / 10) % 4;
+        for (int i = 0; i < 4; i++) {
+            int y = 20 + i * 7;
+            fill(8, y, 10, 4, i == lit ? FLASH : PAWN);
+            fill(46, y, 10, 4, i == lit ? FLASH : PAWN);
+        }
+        fill(20, 23, 8, 4, WALL_LIGHT);
+        fill(20, 37, 8, 4, WALL_LIGHT);
+        fill(36, 23, 8, 4, WALL_LIGHT);
+        fill(36, 37, 8, 4, WALL_LIGHT);
+        fill(29, 29, 6, 6, PICKUP_2);
+        centred("OPEN ONE", 52, TEXT_DIM, 1);
+    }
+
+    private void drawTree(BracketView view, boolean blink) {
+        int[] board = view.board();
+        int columns = BracketLayout.columns(board.length);
+        int pitch = Math.min(12, SIZE / Math.max(1, columns));
+        int left = (SIZE - pitch * columns) / 2;
+        int tileW = pitch - 2;
+        int tileH = board.length >= 32 ? 3 : 5;
+        for (int cell = 1; cell < board.length; cell++) {
+            int value = board[cell];
+            boolean champion = cell == 1;
+            int w = champion ? tileW + 2 : tileW;
+            int h = champion ? 7 : tileH;
+            int x = left + BracketLayout.column(cell, board.length) * pitch + (champion ? 0 : 1);
+            int y = 12 + BracketLayout.centreY(cell, 40) - h / 2;
+            if (value == 0) {
+                continue; // a bye
+            }
+            if (value == BracketView.WAITING) {
+                fill(x, y, w, h, TEXT_DIM);
+                fill(x + 1, y + 1, w - 2, h - 2, BACKGROUND);
+                continue;
+            }
+            boolean called = value == view.first() || value == view.second();
+            boolean through = cell > 1 && board[cell / 2] == value;
+            boolean out = cell > 1 && board[cell / 2] != BracketView.WAITING && !through;
+            fill(x, y, w, h, champion ? PICKUP_2 : out ? WALL : called && blink && !through ? FLASH : PAWN);
+        }
+    }
+
+    private void drawRanking(BracketView view, boolean blink) {
+        List<Integer> ranking = view.ranking();
+        for (int i = 0; i < ranking.size() && i < 4; i++) {
+            int entrant = ranking.get(i);
+            int score = view.board()[entrant - 1];
+            String value = score == BracketView.WAITING ? "-" : score >= 100_000 ? score / 1000 + "K"
+                    : Integer.toString(score);
+            int colour = entrant == view.first() && blink ? FLASH : i == 0 ? PICKUP_2 : TEXT;
+            text(Integer.toString(entrant), 2, 14 + i * 10, colour, 1);
+            text(value, SIZE - 2 - ArcadeFont.width(value), 14 + i * 10, colour, 1);
+        }
+    }
+
+    private static String clock(int seconds) {
+        int s = Math.max(0, seconds);
+        return s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
     }
 
     /** Pawn colour per seat: seat 0 keeps the theme's pawn colour, others get distinct palette roles. */

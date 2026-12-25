@@ -35,7 +35,6 @@ import za.co.neroland.neroarcade.progression.ArcadeMilestones;
 import za.co.neroland.neroarcade.registry.ModBlockEntities;
 import za.co.neroland.neroarcade.registry.ModSounds;
 import za.co.neroland.neroarcade.runtime.ArcadeRuntime;
-import za.co.neroland.neroarcade.runtime.Entities;
 import za.co.neroland.neroarcade.runtime.MatchState;
 import za.co.neroland.neroarcade.runtime.SeatInput;
 
@@ -378,12 +377,14 @@ public class ArenaPadBlockEntity extends BlockEntity implements SeatHolder, BusS
         }
         MatchState state = runtime.state();
         int pawn = state.pawnId(runtimeSeat);
-        if (pawn == Entities.NONE || !state.exists(pawn)) {
+        // Named in full: on Forge a block entity inherits a nested type called Entities, which hides an import.
+        if (pawn == za.co.neroland.neroarcade.runtime.Entities.NONE || !state.exists(pawn)) {
             return WalkInput.standing(jump, sneak);
         }
+        int pawnX = state.get(pawn, za.co.neroland.neroarcade.runtime.Entities.X);
+        int pawnY = state.get(pawn, za.co.neroland.neroarcade.runtime.Entities.Y);
         return WalkInput.towards(player.getX() - arena.minX(), player.getZ() - arena.minZ(),
-                state.get(pawn, Entities.X), state.get(pawn, Entities.Y), bothAxes(match.game()), jump, sneak,
-                player.getYRot());
+                pawnX, pawnY, bothAxes(match.game()), jump, sneak, player.getYRot());
     }
 
     /** Whether the game's controls read two directions at once (everything but plain four-way). */

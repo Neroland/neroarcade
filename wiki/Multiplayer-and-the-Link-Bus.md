@@ -7,9 +7,14 @@ A cabinet on its own seats one player. To play together, join cabinets into a **
 
 | Item | Recipe | What it does |
 | --- | --- | --- |
-| **Link Bus** | Copper ingot, Nero Alloy, copper ingot; Nero Alloy, redstone, Nero Alloy; copper ingot, Nero Alloy, copper ingot. | The hub that joins up to four cabinets, through up to 16 Link Cables, into one game. |
+| **Link Bus** | Copper ingot, Nero Alloy, copper ingot; Nero Alloy, redstone, Nero Alloy; copper ingot, Nero Alloy, copper ingot. | The hub that joins up to four seats, through up to 48 Link Cables, into one game. |
 | **Link Cable** (×6) | String, copper ingot, string in a row. | Connects cabinets and Marquee Screens to a Link Bus. Glows while a linked game is on. |
+| **Holo-Projector** | See [Holo-Arena](Holo-Arena.md). | Draws the linked game on the floor. |
+| **Arena Pad** | See [Holo-Arena](Holo-Arena.md). | A seat you stand on. Counts as one of the four. |
+| **Tournament Desk** | See [Tournaments](Tournaments.md). | Runs a tournament on this bus. One desk per bus. |
 | **Marquee Screen** | Three glass panes; glass pane, glowstone dust, glass pane; three iron ingots. | A big screen for spectators. |
+
+![Four linked cabinets under a Marquee Screen](https://raw.githubusercontent.com/Neroland/neroarcade/main/art/gallery/neroarcade_gallery_05_link_row_marquee.png)
 
 ## Building a bus
 
@@ -19,7 +24,7 @@ A cabinet on its own seats one player. To play together, join cabinets into a **
 3. Put the cartridge into **one** cabinet. That cabinet is the **host**: it runs the game. The other cabinets show
    the same screen and each seat one more player.
 
-Limits: four cabinets and 16 cables per bus. A fifth cabinet shows **BUS FULL**. A second cartridge on the same bus
+Limits: four seats (cabinets or Arena Pads) and 48 cables per bus. A fifth cabinet shows **BUS FULL**. A second cartridge on the same bus
 shows **LINKED — REMOVE CARTRIDGE** (sneak-use that cabinet to take it out). A linked cabinet with no cartridge on
 the bus shows **LINKED — WAITING**. You cannot put a cartridge into a linked cabinet or into a cabinet someone is
 sitting at.

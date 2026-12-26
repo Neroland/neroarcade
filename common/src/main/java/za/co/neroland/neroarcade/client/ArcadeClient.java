@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.neroarcade.cabinet.ArcadeCabinetBlockEntity;
+import za.co.neroland.neroarcade.cabinet.ArenaPadBlockEntity;
 import za.co.neroland.neroarcade.cabinet.BusPhase;
 import za.co.neroland.neroarcade.client.bench.ClientBenchState;
 import za.co.neroland.neroarcade.client.board.ClientBoards;
@@ -121,6 +122,10 @@ public final class ArcadeClient {
             screen = null;
         }
         SeatedInput.hold(mc.player, atCabinet);
+        boolean walking = seated != null && level.getBlockEntity(seated.seatAt()) instanceof ArenaPadBlockEntity;
+        if (seated != null) {
+            seated.setWalking(walking);
+        }
         int mask = 0;
         if (seated != null) {
             if (atCabinet && screen == null) {
@@ -132,7 +137,7 @@ public final class ArcadeClient {
         BusPhase phase = seated == null ? BusPhase.IDLE : seated.busPhase();
         SeatInput input = ArcadeKeys.toInput(mask, phase);
         ClientMatches.tick(input);
-        if (seated != null && phase != BusPhase.IDLE) {
+        if (seated != null && !walking && phase != BusPhase.IDLE) { // on a pad the server reads where the player stands
             SeatInput send = SENDER.poll(input, seated.matchId(), ticks);
             if (send != null) {
                 Services.NETWORK.sendToServer(new SeatInputPayload(seated.seatAt(), seated.matchId(), send, (int) ticks));

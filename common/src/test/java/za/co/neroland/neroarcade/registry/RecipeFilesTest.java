@@ -1,6 +1,7 @@
 package za.co.neroland.neroarcade.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -76,6 +77,10 @@ class RecipeFilesTest {
             if (where.contains("/neroquests/") || where.contains("/neroland_gates/")) {
                 continue; // quest, gate and channel ids, checked by progression.QuestPackTest
             }
+            if (where.contains("/neroland_trophies/")) {
+                trophy(JsonParser.parseString(TestFiles.read(file)).getAsJsonObject(), file, problems);
+                continue;
+            }
             if (where.contains("/arcade_replays/") || where.contains("/advancement/recipes/")) {
                 continue; // cartridges (ShippedReplaysTest) and recipe unlocks (HighlightAndUnlockTest)
             }
@@ -86,6 +91,31 @@ class RecipeFilesTest {
             walk(json, null, file.getFileName().toString(), problems);
         }
         assertTrue(problems.isEmpty(), "unregistered ids: " + problems);
+    }
+
+    /** A trophy is earned by one of the mod's own gates or its tournament statistic, and shows one of its blocks. */
+    private static void trophy(JsonObject trophy, Path file, Set<String> problems) {
+        String name = file.getFileName().toString();
+        JsonObject trigger = trophy.getAsJsonObject("trigger");
+        if (trigger.has("stat")) {
+            if (!"neroarcade:tournaments_won".equals(trigger.get("stat").getAsString())) {
+                problems.add(name + ": stat " + trigger.get("stat"));
+            }
+        } else {
+            String gate = trigger.get("gate").getAsString().substring("neroarcade:".length());
+            if (!Files.isRegularFile(TestFiles.repoRoot()
+                    .resolve("common/src/main/resources/data/neroarcade/neroland_gates/" + gate + ".json"))) {
+                problems.add(name + ": gate " + gate);
+            }
+        }
+        if (!ArcadeIds.BLOCKS.contains(trophy.get("icon").getAsString().substring("neroarcade:".length()))) {
+            problems.add(name + ": icon " + trophy.get("icon"));
+        }
+        for (String key : List.of("title", "description")) {
+            if (!TestFiles.lang().containsKey(trophy.get(key).getAsString())) {
+                problems.add(name + ": " + key + " has no words");
+            }
+        }
     }
 
     private void walk(JsonElement element, String key, String file, Set<String> problems) {
@@ -132,6 +162,10 @@ class RecipeFilesTest {
                 Path table = TestFiles.repoRoot().resolve(root).resolve("data/neroarcade/loot_table/blocks/" + block + ".json");
                 assertTrue(Files.isRegularFile(table), "missing " + table);
                 String text = TestFiles.read(table);
+                if (block.startsWith(ArcadeIds.CHAMPIONS_CUP)) {
+                    assertFalse(text.contains("\"minecraft:item\""), table + ": the block drops itself, engraving and all");
+                    continue;
+                }
                 assertTrue(text.contains("\"neroarcade:" + block + "\""), table + " must drop the block");
                 if (block.equals(ArcadeIds.ARCADE_CABINET) || block.equals(ArcadeIds.ARCADE_EXCHANGE)) {
                     assertTrue(text.contains("\"lower\""), table + ": only the lower half drops");

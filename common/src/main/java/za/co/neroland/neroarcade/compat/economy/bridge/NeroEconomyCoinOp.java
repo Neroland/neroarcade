@@ -35,7 +35,8 @@ public final class NeroEconomyCoinOp implements CoinOpSeam {
     private final EconomyCaller caller;
 
     public NeroEconomyCoinOp() {
-        this.caller = SiblingEconomy.claim(NeroArcadeCommon.MOD_ID, Set.of(CoinOp.REASON_SEAT, CoinOp.REASON_DOWNLOAD));
+        this.caller = SiblingEconomy.claim(NeroArcadeCommon.MOD_ID, Set.of(CoinOp.REASON_SEAT, CoinOp.REASON_DOWNLOAD,
+                CoinOp.REASON_TOURNAMENT));
     }
 
     @Override
@@ -56,6 +57,18 @@ public final class NeroEconomyCoinOp implements CoinOpSeam {
         }
         return told(server, downloader,
                 caller.transfer(server, downloader, author, price, CoinOp.REASON_DOWNLOAD, requestKey));
+    }
+
+    @Override
+    public boolean canPay(MinecraftServer server, UUID player, long amount) {
+        EconomyResult result = caller.canPay(server, player, amount);
+        return result != null && result.ok();
+    }
+
+    @Override
+    public boolean payPot(MinecraftServer server, UUID organiser, UUID winner, long amount) {
+        return told(server, organiser,
+                caller.transfer(server, organiser, winner, amount, CoinOp.REASON_TOURNAMENT, null));
     }
 
     /** A refusal is shown to the paying player in NeroEconomy's own words. */

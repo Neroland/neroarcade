@@ -6,6 +6,12 @@
     "neroarcade:cartridge_duplicator",
     "neroarcade:arcade_exchange",
     "neroarcade:marquee_screen",
-    "neroarcade:link_bus"
+    "neroarcade:link_bus",
+    "neroarcade:holo_projector",
+    "neroarcade:arena_pad",
+    "neroarcade:tournament_desk",
+    "neroarcade:champions_cup",
+    "neroarcade:champions_cup_silver",
+    "neroarcade:champions_cup_bronze"
   ]
 }

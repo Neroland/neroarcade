@@ -46,6 +46,19 @@ public final class RenderPlan {
     public static final int DUPLICATOR_MAX = QUAD_2SIDED + QUAD;
     public static final int EXCHANGE_MAX = QUAD_2SIDED + 4 * QUAD;
 
+    /** A Holo-Arena's floor and walls draw within this many blocks of its edge. */
+    public static final int ARENA_RANGE = 48;
+    /** Arenas one client draws standing up at once: the nearest ones. The rest stay a flat floor. */
+    public static final int ARENAS_STANDING = 2;
+    /** Textures kept for arenas alone: a floor each, and a figure sheet for each theme and pawn in view. */
+    public static final int ARENA_TEXTURES = 8;
+    /** Wall and rail quads of one arena (cached; rebuilt only when a cell changes). */
+    public static final int ARENA_WALL_QUADS = 384;
+    public static final int ARENA_WALL_MAX = ARENA_WALL_QUADS * QUAD;
+    /** Entities one arena draws as standing figures, two crossed quads each. */
+    public static final int ARENA_FIGURES = 96;
+    public static final int ARENA_MAX = QUAD + ARENA_WALL_MAX + ARENA_FIGURES * 2 * QUAD;
+
     private RenderPlan() {
     }
 

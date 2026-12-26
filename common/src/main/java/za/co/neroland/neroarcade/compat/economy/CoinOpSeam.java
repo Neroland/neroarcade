@@ -37,6 +37,16 @@ public interface CoinOpSeam {
     boolean onDownload(MinecraftServer server, UUID downloader, UUID author, int listingId,
             @Nullable String requestKey);
 
+    /** Whether {@code player} holds {@code amount} now. */
+    default boolean canPay(MinecraftServer server, UUID player, long amount) {
+        return false;
+    }
+
+    /** Pays a tournament's prize pot, organiser to winner. @return true when it was paid */
+    default boolean payPot(MinecraftServer server, UUID organiser, UUID winner, long amount) {
+        return false;
+    }
+
     /** No economy: play and downloads are free. Every call is safe. */
     CoinOpSeam NO_OP = new CoinOpSeam() {
         @Override

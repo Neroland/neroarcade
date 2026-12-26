@@ -22,7 +22,9 @@ public enum DropReason {
     /** The cabinet fell asleep or its chunk unloaded. */
     SLEEP,
     /** The host's tick threw past its own runtime guard and the host was shut down (final review H1). */
-    FAULT;
+    FAULT,
+    /** A tournament called other players to this bus. */
+    TOURNAMENT;
 
     public String langKey() {
         return "neroarcade.seat.dropped." + name().toLowerCase(Locale.ROOT);

@@ -399,6 +399,137 @@ out("blockstates/marquee_screen.json", {"variants": {
     for f, y in FACINGS}})
 
 # ---------------------------------------------------------------------------------------------------
+# Holo-Projector (a floor block; the lens is an eight-sided dome, level with the floor around it)
+# ---------------------------------------------------------------------------------------------------
+def octagon(name, y0, y1, half, texture, shade=None, up=None):
+    """An eight-sided slab about the block's axis: two crossed boxes and the same two turned by 45 degrees."""
+    k = round(half * 0.4142, 3)
+    boxes = (([8 - half, y0, 8 - k], [8 + half, y1, 8 + k]), ([8 - k, y0, 8 - half], [8 + k, y1, 8 + half]))
+    res = []
+    for turn, tag in ((None, "a"), (([8, 8, 8], "y", 45), "b")):
+        for i, (frm, to) in enumerate(boxes):
+            # The turned pair sits a hair lower, so the overlapping tops do not flicker.
+            top = to if turn is None else [to[0], round(to[1] - 0.02, 3), to[2]]
+            face = {"texture": up or texture, "uv": [frm[0], frm[2], to[0], to[2]]}
+            res.append(el("%s_%s%d" % (name, tag, i), frm, top, shade=shade, rot=turn,
+                          faces={"up": face, "north": texture, "south": texture, "east": texture, "west": texture}))
+    return res
+
+
+holo_tex = {"side": "holo_side", "deck": "holo_deck", "dark": "body_dark", "trim": "trim"}
+holo_body = [
+    el("body", [0, 0, 0], [16, 13, 16],
+       faces={"up": "deck", "down": {"texture": "dark", "cullface": "down"},
+              **{d: {"texture": "side", "cullface": d} for d in ("north", "south", "east", "west")}}),
+    # Four corner guards carry the block up to floor level around the lens.
+    *[el("guard_%d%d" % (x, z), [x, 13, z], [x + 3, 16, z + 3], "trim") for x in (0, 13) for z in (0, 13)],
+    *[el("rail_" + n, frm, to, "side") for n, frm, to in (
+        ("n", [3, 13, 0], [13, 14.5, 1]), ("s", [3, 13, 15], [13, 14.5, 16]),
+        ("w", [0, 13, 3], [1, 14.5, 13]), ("e", [15, 13, 3], [16, 14.5, 13]))],
+    *octagon("collar", 13, 13.75, 6.5, "dark"),
+]
+for lit, name, lens_tex in ((False, "holo_projector", "holo_lens"), (True, "holo_projector_active", "holo_lens_glow")):
+    glass = octagon("lens_low", 13.75, 14.75, 5.5, "lens", False if lit else None) \
+        + octagon("lens_mid", 14.75, 15.4, 4, "lens", False if lit else None) \
+        + octagon("lens_top", 15.4, 15.8, 2.25, "lens", False if lit else None)
+    out("models/block/%s.json" % name, model({**holo_tex, "lens": lens_tex}, holo_body + glass, "holo_side"))
+out("blockstates/holo_projector.json", {"multipart":
+    multipart_facing({"active": "false"}, "holo_projector")
+    + multipart_facing({"active": "true"}, "holo_projector_active")})
+
+# ---------------------------------------------------------------------------------------------------
+# Arena Pad (a 2 px floor plate; the plate's look is its state)
+# ---------------------------------------------------------------------------------------------------
+for name, top, lit in (("arena_pad", "pad_idle", False), ("arena_pad_linked", "pad_linked", False),
+                       ("arena_pad_active", "pad_active", True)):
+    out("models/block/%s.json" % name, model(
+        {"plate": top, "side": "pad_side", "dark": "body_dark", "trim": "trim"},
+        [el("base", [0, 0, 0], [16, 1, 16], cull=("north", "south", "east", "west", "down"), texture="dark"),
+         el("plate", [1, 1, 1], [15, 1.75, 15], shade=False if lit else None,
+            faces={"up": {"texture": "plate", "uv": [1, 1, 15, 15]}, "north": "side", "south": "side",
+                   "east": "side", "west": "side"}),
+         *[el("clip_%d%d" % (x, z), [x, 1, z], [x + 3, 2, z + 3], "trim") for x in (0, 13) for z in (0, 13)]],
+        "pad_side"))
+out("blockstates/arena_pad.json", {"multipart":
+    multipart_facing({"linked": "false", "active": "false"}, "arena_pad")
+    + multipart_facing({"linked": "true", "active": "false"}, "arena_pad_linked")
+    + multipart_facing({"active": "true"}, "arena_pad_active")})
+
+# ---------------------------------------------------------------------------------------------------
+# Tournament Desk (a counter with a bracket screen standing on its back edge; TournamentDeskRenderer draws the
+# picture on the glass at z 9.95, x 2..14, y 11..23)
+# ---------------------------------------------------------------------------------------------------
+desk_tex = {"front": "desk_front", "side": "desk_side", "top": "desk_top", "dark": "body_dark", "body": "body",
+            "light": "body_light", "ink": "ink", "cup": "cup_gold"}
+desk_base = [
+    el("kick", [1, 0, 2], [15, 1, 15], "dark"),
+    el("counter", [0, 1, 1], [16, 10, 16],
+       faces={"north": "front", "south": "body", "east": "side", "west": "side", "down": "dark", "up": "top"}),
+    el("lip", [0, 10, 0], [16, 11, 9],
+       faces={"up": {"texture": "top", "uv": [0, 0, 16, 9]}, "down": "dark", "north": "light", "east": "light",
+              "west": "light", "south": "light"}),
+    el("panel", [1, 10, 10], [15, 24, 13],
+       faces={"north": {"texture": "ink", "uv": [0, 0, 16, 16]}, "south": {"texture": "side", "uv": [0, 0, 16, 16]},
+              "east": {"texture": "body", "uv": [0, 0, 3, 14]}, "west": {"texture": "body", "uv": [0, 0, 3, 14]},
+              "up": {"texture": "body", "uv": [1, 0, 15, 3]}}),
+    el("frame_w", [1, 11, 9], [2, 23, 10], faces={d: {"texture": "light", "uv": [0, 2, 1, 14]}
+                                                 for d in ("north", "east", "west")}),
+    el("frame_e", [14, 11, 9], [15, 23, 10], faces={d: {"texture": "light", "uv": [0, 2, 1, 14]}
+                                                   for d in ("north", "east", "west")}),
+    # The little cup on top of the screen.
+    el("crest_foot", [7, 24, 11], [9, 24.75, 12], faces={d: {"texture": "cup", "uv": [2, 6, 4, 7]} for d in
+                                                         ("north", "south", "east", "west", "up")}),
+    el("crest_bowl", [6, 24.75, 10.5], [10, 27, 12.5], faces={d: {"texture": "cup", "uv": [1, 0, 5, 2.25]} for d in
+                                                              ("north", "south", "east", "west", "up", "down")}),
+]
+for lit, name, lamp in ((False, "tournament_desk", "desk_lamp"), (True, "tournament_desk_active", "desk_lamp_glow")):
+    lamps = [el("lamps", [1, 23, 9], [15, 24, 10], shade=False if lit else None,
+                faces={d: {"texture": "lamp", "uv": [1, 7, 15, 8]} for d in ("north", "up", "down", "east", "west")}),
+             el("counter_lamps", [1, 9, 0.5], [15, 10, 1], shade=False if lit else None,
+                faces={d: {"texture": "lamp", "uv": [1, 7, 15, 8]} for d in ("north", "down", "east", "west")})]
+    out("models/block/%s.json" % name, model({**desk_tex, "lamp": lamp}, desk_base + lamps, "body"))
+out("blockstates/tournament_desk.json", {"multipart":
+    multipart_facing({"active": "false"}, "tournament_desk")
+    + multipart_facing({"active": "true"}, "tournament_desk_active")})
+
+# ---------------------------------------------------------------------------------------------------
+# Champion's Cup (three finishes of one model: plinth, stem, eight-sided bowl, two square handles)
+# ---------------------------------------------------------------------------------------------------
+def handle(sign):
+    def x(v):
+        return 8 + sign * v
+    def box(name, a, b, y0, y1):
+        lo, hi = sorted((x(a), x(b)))
+        return el(name, [lo, y0, 7.25], [hi, y1, 8.75], "metal")
+    tag = "e" if sign > 0 else "w"
+    return [box("handle_top_" + tag, 3.4, 5, 12.5, 13.5), box("handle_out_" + tag, 4.1, 5, 9.25, 12.5),
+            box("handle_low_" + tag, 2.6, 5, 8.25, 9.25)]
+
+
+for finish, name in (("gold", "champions_cup"), ("silver", "champions_cup_silver"), ("bronze", "champions_cup_bronze")):
+    cup = [
+        el("plinth", [3.5, 0, 3.5], [12.5, 2.5, 12.5], "plinth", cull=("down",)),
+        el("step", [4.75, 2.5, 4.75], [11.25, 3.25, 11.25], "metal"),
+        el("plate", [5, 0.5, 3.25], [11, 2, 3.5],
+           faces={"north": {"texture": "plate", "uv": [0, 0, 16, 16]}, "up": "metal", "down": "metal",
+                  "east": "metal", "west": "metal"}),
+        *octagon("foot", 3.25, 4, 2.25, "metal"),
+        el("stem", [7.25, 4, 7.25], [8.75, 7, 8.75], "metal"),
+        *octagon("knot", 5, 5.75, 1.35, "metal"),
+        *octagon("bowl_low", 7, 8.25, 2.25, "metal"),
+        *octagon("bowl", 8.25, 13.5, 3.5, "metal"),
+        *octagon("rim", 13.5, 14.5, 4, "metal", up="well"),
+        el("star", [6.75, 9.75, 4.2], [9.25, 12.25, 4.6], shade=False,
+           faces={d: {"texture": "star", "uv": [0, 0, 16, 16]} for d in ("north", "up", "down", "east", "west")}),
+        *handle(1), *handle(-1),
+    ]
+    out("models/block/%s.json" % name, model(
+        {"metal": "cup_" + finish, "well": "cup_%s_well" % finish, "plate": "cup_%s_plate" % finish,
+         "star": "cup_%s_star" % finish, "plinth": "cup_plinth"}, cup, "cup_" + finish))
+    out("blockstates/%s.json" % name, {"variants": {
+        "facing=%s" % f: ({"model": tex(name), "y": y} if y else {"model": tex(name)}) for f, y in FACINGS}})
+
+# ---------------------------------------------------------------------------------------------------
 # Item models + client item definitions (items/<id>.json)
 # ---------------------------------------------------------------------------------------------------
 def plain_item(item_id, model_path):
@@ -416,6 +547,15 @@ block_item("link_bus", "link_bus")
 block_item("cartridge_duplicator", "cartridge_duplicator")
 block_item("arcade_exchange", "arcade_exchange_inventory")
 block_item("marquee_screen", "marquee_screen")
+block_item("holo_projector", "holo_projector_active")
+block_item("arena_pad", "arena_pad_linked")
+for name in ("champions_cup", "champions_cup_silver", "champions_cup_bronze"):
+    block_item(name, name)
+
+# The desk stands a block and a half high, so its item is a scaled copy that fits the slot.
+out("models/block/tournament_desk_inventory.json", model({**desk_tex, "lamp": "desk_lamp_glow"},
+                                                         scaled(desk_base + lamps, 0.62), "body"))
+block_item("tournament_desk", "tournament_desk_inventory")
 
 # Link cable as an item: core + one arm each side reads as a cable segment.
 out("models/block/link_cable_inventory.json", model(

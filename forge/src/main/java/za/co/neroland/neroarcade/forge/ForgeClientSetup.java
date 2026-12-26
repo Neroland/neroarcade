@@ -22,11 +22,14 @@ import za.co.neroland.neroarcade.client.input.ArcadeKeys;
 import za.co.neroland.neroarcade.client.render.ArcadeCabinetRenderer;
 import za.co.neroland.neroarcade.client.render.DuplicatorRenderer;
 import za.co.neroland.neroarcade.client.render.ExchangeRenderer;
+import za.co.neroland.neroarcade.client.render.HoloProjectorRenderer;
 import za.co.neroland.neroarcade.client.render.GameBenchRenderer;
 import za.co.neroland.neroarcade.client.render.MarqueeScreenRenderer;
+import za.co.neroland.neroarcade.client.render.TournamentDeskRenderer;
 import za.co.neroland.neroarcade.client.screen.DuplicatorScreen;
 import za.co.neroland.neroarcade.client.screen.ExchangeScreen;
 import za.co.neroland.neroarcade.client.screen.GameBenchScreen;
+import za.co.neroland.neroarcade.client.screen.TournamentDeskScreen;
 import za.co.neroland.neroarcade.network.ArcadeNetwork;
 import za.co.neroland.neroarcade.registry.ModBlockEntities;
 import za.co.neroland.neroarcade.registry.ModMenus;
@@ -50,6 +53,7 @@ public final class ForgeClientSetup {
             ForgeClientRegistries.screen(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             ForgeClientRegistries.screen(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
             ForgeClientRegistries.screen(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+            ForgeClientRegistries.screen(ModMenus.TOURNAMENT_DESK.get(), TournamentDeskScreen::new);
             ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.ARCADE_CABINET.get(),
                     ctx -> new ArcadeCabinetRenderer());
             ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.MARQUEE_SCREEN.get(),
@@ -59,12 +63,17 @@ public final class ForgeClientSetup {
                     ctx -> new DuplicatorRenderer());
             ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(),
                     ctx -> new ExchangeRenderer());
+            ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.HOLO_PROJECTOR.get(),
+                    ctx -> new HoloProjectorRenderer());
+            ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.TOURNAMENT_DESK.get(),
+                    ctx -> new TournamentDeskRenderer());
         }));
         //?} else if >=1.21.9 {
         /*FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(event -> event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             MenuScreens.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
             MenuScreens.register(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+            MenuScreens.register(ModMenus.TOURNAMENT_DESK.get(), TournamentDeskScreen::new);
         }));
         EntityRenderersEvent.RegisterRenderers.BUS.addListener(event -> {
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_CABINET.get(), ctx -> new ArcadeCabinetRenderer());
@@ -72,6 +81,8 @@ public final class ForgeClientSetup {
             event.registerBlockEntityRenderer(ModBlockEntities.GAME_BENCH.get(), ctx -> new GameBenchRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
+            event.registerBlockEntityRenderer(ModBlockEntities.HOLO_PROJECTOR.get(), ctx -> new HoloProjectorRenderer());
+            event.registerBlockEntityRenderer(ModBlockEntities.TOURNAMENT_DESK.get(), ctx -> new TournamentDeskRenderer());
         });
         *///?}
         //? if >=1.21.9 {
@@ -95,6 +106,7 @@ public final class ForgeClientSetup {
             MenuScreens.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             MenuScreens.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
             MenuScreens.register(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+            MenuScreens.register(ModMenus.TOURNAMENT_DESK.get(), TournamentDeskScreen::new);
         }));
         EntityRenderersEvent.RegisterRenderers.getBus(context.getModBusGroup()).addListener(event -> {
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_CABINET.get(), ctx -> new ArcadeCabinetRenderer());
@@ -102,6 +114,8 @@ public final class ForgeClientSetup {
             event.registerBlockEntityRenderer(ModBlockEntities.GAME_BENCH.get(), ctx -> new GameBenchRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
+            event.registerBlockEntityRenderer(ModBlockEntities.HOLO_PROJECTOR.get(), ctx -> new HoloProjectorRenderer());
+            event.registerBlockEntityRenderer(ModBlockEntities.TOURNAMENT_DESK.get(), ctx -> new TournamentDeskRenderer());
         });
         RegisterKeyMappingsEvent.getBus(context.getModBusGroup()).addListener(event -> {
             ArcadeKeys.all().forEach(event::register);
@@ -125,6 +139,7 @@ public final class ForgeClientSetup {
             MenuScreens.register(ModMenus.GAME_BENCH.get(), GameBenchScreen::new);
             MenuScreens.register(ModMenus.CARTRIDGE_DUPLICATOR.get(), DuplicatorScreen::new);
             MenuScreens.register(ModMenus.ARCADE_EXCHANGE.get(), ExchangeScreen::new);
+            MenuScreens.register(ModMenus.TOURNAMENT_DESK.get(), TournamentDeskScreen::new);
         }));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_CABINET.get(), ctx -> new ArcadeCabinetRenderer());
@@ -132,6 +147,8 @@ public final class ForgeClientSetup {
             event.registerBlockEntityRenderer(ModBlockEntities.GAME_BENCH.get(), ctx -> new GameBenchRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.CARTRIDGE_DUPLICATOR.get(), ctx -> new DuplicatorRenderer());
             event.registerBlockEntityRenderer(ModBlockEntities.ARCADE_EXCHANGE.get(), ctx -> new ExchangeRenderer());
+            event.registerBlockEntityRenderer(ModBlockEntities.HOLO_PROJECTOR.get(), ctx -> new HoloProjectorRenderer());
+            event.registerBlockEntityRenderer(ModBlockEntities.TOURNAMENT_DESK.get(), ctx -> new TournamentDeskRenderer());
         });
         modBus.addListener((RegisterKeyMappingsEvent event) -> ArcadeKeys.all().forEach(event::register));
         //? if >=1.20.5 {

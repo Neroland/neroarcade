@@ -122,6 +122,9 @@ public class LinkCableBlock extends Block {
         return neighbour.getBlock() instanceof LinkCableBlock
                 || neighbour.getBlock() instanceof LinkBusBlock
                 || neighbour.getBlock() instanceof MarqueeScreenBlock
+                || neighbour.getBlock() instanceof HoloProjectorBlock
+                || neighbour.getBlock() instanceof ArenaPadBlock
+                || neighbour.getBlock() instanceof TournamentDeskBlock
                 || neighbour.getBlock() instanceof ArcadeCabinetBlock && TwoHighBlock.isLower(neighbour);
     }
 

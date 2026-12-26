@@ -9,11 +9,15 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.neroarcade.NeroArcadeCommon;
 import za.co.neroland.neroarcade.bench.GameBenchBlockEntity;
+import za.co.neroland.neroarcade.bus.HoloProjectorBlockEntity;
 import za.co.neroland.neroarcade.bus.LinkBusBlockEntity;
 import za.co.neroland.neroarcade.bus.MarqueeScreenBlockEntity;
 import za.co.neroland.neroarcade.cabinet.ArcadeCabinetBlockEntity;
+import za.co.neroland.neroarcade.cabinet.ArenaPadBlockEntity;
 import za.co.neroland.neroarcade.duplicator.CartridgeDuplicatorBlockEntity;
 import za.co.neroland.neroarcade.exchange.ArcadeExchangeBlockEntity;
+import za.co.neroland.neroarcade.tournament.ChampionsCupBlockEntity;
+import za.co.neroland.neroarcade.tournament.TournamentDeskBlockEntity;
 
 /**
  * Block-entity types through Neroland Core's {@link RegistrationProvider}.
@@ -56,6 +60,27 @@ public final class ModBlockEntities {
     public static final RegistryEntry<BlockEntityType<ArcadeExchangeBlockEntity>> ARCADE_EXCHANGE =
             BLOCK_ENTITIES.register(ArcadeIds.ARCADE_EXCHANGE, key -> BlockEntityTypeCompat.create(
                     ArcadeExchangeBlockEntity::new, ModBlocks.ARCADE_EXCHANGE.get()));
+
+    /** The Holo-Projector: draws its bus host's match on the floor. */
+    public static final RegistryEntry<BlockEntityType<HoloProjectorBlockEntity>> HOLO_PROJECTOR =
+            BLOCK_ENTITIES.register(ArcadeIds.HOLO_PROJECTOR,
+                    key -> BlockEntityTypeCompat.create(HoloProjectorBlockEntity::new, ModBlocks.HOLO_PROJECTOR.get()));
+
+    /** The Arena Pad: a seat for a player who walks. */
+    public static final RegistryEntry<BlockEntityType<ArenaPadBlockEntity>> ARENA_PAD =
+            BLOCK_ENTITIES.register(ArcadeIds.ARENA_PAD,
+                    key -> BlockEntityTypeCompat.create(ArenaPadBlockEntity::new, ModBlocks.ARENA_PAD.get()));
+
+    /** The Tournament Desk: one cartridge, nine prizes, one tournament. */
+    public static final RegistryEntry<BlockEntityType<TournamentDeskBlockEntity>> TOURNAMENT_DESK =
+            BLOCK_ENTITIES.register(ArcadeIds.TOURNAMENT_DESK,
+                    key -> BlockEntityTypeCompat.create(TournamentDeskBlockEntity::new, ModBlocks.TOURNAMENT_DESK.get()));
+
+    /** The Champion's Cup in its three finishes: the engraving. */
+    public static final RegistryEntry<BlockEntityType<ChampionsCupBlockEntity>> CHAMPIONS_CUP =
+            BLOCK_ENTITIES.register(ArcadeIds.CHAMPIONS_CUP, key -> BlockEntityTypeCompat.create(
+                    ChampionsCupBlockEntity::new, ModBlocks.CHAMPIONS_CUP.get(), ModBlocks.CHAMPIONS_CUP_SILVER.get(),
+                    ModBlocks.CHAMPIONS_CUP_BRONZE.get()));
 
     private ModBlockEntities() {
     }

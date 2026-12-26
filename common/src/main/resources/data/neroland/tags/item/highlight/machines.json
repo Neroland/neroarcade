@@ -28,6 +28,18 @@
     {
       "id": "neroarcade:link_cable",
       "required": false
+    },
+    {
+      "id": "neroarcade:holo_projector",
+      "required": false
+    },
+    {
+      "id": "neroarcade:arena_pad",
+      "required": false
+    },
+    {
+      "id": "neroarcade:tournament_desk",
+      "required": false
     }
   ]
 }

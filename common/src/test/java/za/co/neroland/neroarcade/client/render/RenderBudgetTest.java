@@ -39,6 +39,8 @@ class RenderBudgetTest {
         assertEquals(88, RenderPlan.BENCH_MAX);
         assertEquals(12, RenderPlan.DUPLICATOR_MAX);
         assertEquals(24, RenderPlan.EXCHANGE_MAX);
+        assertEquals(4 + 384 * 4 + 96 * 2 * 4, RenderPlan.ARENA_MAX, "floor, walls, two crossed quads a figure");
+        assertEquals(2, RenderPlan.ARENAS_STANDING);
     }
 
     @Test
@@ -53,6 +55,8 @@ class RenderBudgetTest {
         int gallery = 47 * RenderPlan.CABINET_MAX + RenderPlan.MARQUEE_MAX + RenderPlan.BENCH_MAX
                 + RenderPlan.DUPLICATOR_MAX + RenderPlan.EXCHANGE_MAX;
         assertTrue(gallery < 5_000, "gallery: " + gallery);
+        int arenas = RenderPlan.ARENAS_STANDING * RenderPlan.ARENA_MAX;
+        assertTrue(gallery + arenas < ArcadeBerStats.VERTEX_BUDGET / 4, "with both arenas: " + (gallery + arenas));
     }
 
     @Test

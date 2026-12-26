@@ -11,6 +11,7 @@ import za.co.neroland.neroarcade.NeroArcadeCommon;
 import za.co.neroland.neroarcade.bench.GameBenchMenu;
 import za.co.neroland.neroarcade.duplicator.DuplicatorMenu;
 import za.co.neroland.neroarcade.exchange.ExchangeMenu;
+import za.co.neroland.neroarcade.tournament.TournamentDeskMenu;
 
 /**
  * Menu types. A plain vanilla {@code MenuType} (no extra open data): the client copy needs no bench position, which
@@ -31,6 +32,10 @@ public final class ModMenus {
     /** "Find a game to download" — the Arcade Exchange; pages arrive as {@code ExchangePagePayload}. */
     public static final RegistryEntry<MenuType<ExchangeMenu>> ARCADE_EXCHANGE = MENUS.register(
             ArcadeIds.ARCADE_EXCHANGE, key -> new MenuType<>(ExchangeMenu::new, FeatureFlags.VANILLA_SET));
+
+    /** "Run a tournament": the Tournament Desk. */
+    public static final RegistryEntry<MenuType<TournamentDeskMenu>> TOURNAMENT_DESK = MENUS.register(
+            ArcadeIds.TOURNAMENT_DESK, key -> new MenuType<>(TournamentDeskMenu::new, FeatureFlags.VANILLA_SET));
 
     private ModMenus() {
     }

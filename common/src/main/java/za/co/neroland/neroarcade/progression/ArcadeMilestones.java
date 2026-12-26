@@ -17,7 +17,7 @@ import za.co.neroland.neroarcade.privacy.Tombstones;
  *
  * <ul>
  *   <li><b>Threshold channels</b> (world facts, {@code "scope":"server"} quests only): {@link #MATCH_WON},
- *       {@link #CARTRIDGE_PUBLISHED}, {@link #RECORD_SET}. The scope is a <b>place or system</b> — a cartridge id (the
+ *       {@link #CARTRIDGE_PUBLISHED}, {@link #RECORD_SET}, {@link #TOURNAMENT_FINISHED}. The scope is a <b>place or system</b> — a cartridge id (the
  *       board's key), or {@code "exchange"} — <b>never a player</b>; the value is the world's running count and the threshold
  *       the highest rung at or below it.</li>
  *   <li><b>Player gates</b> (personal milestones, offline-safe): {@link #FIRST_CARTRIDGE}, {@link #FIRST_PUBLISHED},
@@ -33,6 +33,9 @@ public final class ArcadeMilestones {
     public static final Identifier CARTRIDGE_PUBLISHED = id("cartridge_published");
     public static final Identifier RECORD_SET = id("record_set");
 
+    /** A tournament ran to its end; the value is how many players entered. Scope: the cartridge id. */
+    public static final Identifier TOURNAMENT_FINISHED = id("tournament_finished");
+
     public static final Identifier FIRST_CARTRIDGE = id("first_cartridge");
     public static final Identifier FIRST_PUBLISHED = id("first_published");
     public static final Identifier FIRST_VERSUS_WIN = id("first_versus_win");
@@ -44,12 +47,18 @@ public final class ArcadeMilestones {
      */
     public static final Identifier INSERT_COIN_COMPLETE = id("insert_coin_complete");
 
+    /** The player finished a credited match from an Arena Pad. */
+    public static final Identifier FIRST_ARENA_MATCH = id("first_arena_match");
+    /** The player won a tournament. */
+    public static final Identifier TOURNAMENT_WON = id("tournament_won");
+
     /** The Exchange's scope string. */
     public static final String EXCHANGE_SCOPE = "exchange";
 
     static final long[] WIN_RUNGS = {1L, 10L, 100L};
     static final long[] PUBLISHED_RUNGS = {1L, 10L, 50L};
     static final long[] RECORD_RUNGS = {1L, 10L};
+    static final long[] ENTRANT_RUNGS = {2L, 4L, 8L, 16L};
 
     /** Where crossings and gate openings go. */
     public interface Sink {
@@ -88,12 +97,13 @@ public final class ArcadeMilestones {
 
     /** Every channel id (the quest-pack test reads it). */
     public static List<Identifier> channels() {
-        return List.of(MATCH_WON, CARTRIDGE_PUBLISHED, RECORD_SET);
+        return List.of(MATCH_WON, CARTRIDGE_PUBLISHED, RECORD_SET, TOURNAMENT_FINISHED);
     }
 
     /** Every player gate id. */
     public static List<Identifier> gates() {
-        return List.of(FIRST_CARTRIDGE, FIRST_PUBLISHED, FIRST_VERSUS_WIN, FIRST_RECORD, INSERT_COIN_COMPLETE);
+        return List.of(FIRST_CARTRIDGE, FIRST_PUBLISHED, FIRST_VERSUS_WIN, FIRST_RECORD, INSERT_COIN_COMPLETE,
+                FIRST_ARENA_MATCH, TOURNAMENT_WON);
     }
 
     /** The highest rung at or below {@code count} (at least the first rung). */
@@ -127,6 +137,11 @@ public final class ArcadeMilestones {
         return fire(RECORD_SET, cartridgeId, records, RECORD_RUNGS);
     }
 
+    /** A tournament on cartridge {@code cartridgeId} finished with {@code entrants} players. */
+    public static boolean tournamentFinished(String cartridgeId, int entrants) {
+        return fire(TOURNAMENT_FINISHED, cartridgeId, entrants, ENTRANT_RUNGS);
+    }
+
     private static boolean fire(Identifier channel, String scope, long value, long[] rungs) {
         if (scope == null || scope.isEmpty() || value < 1) {
             return false;
@@ -155,6 +170,14 @@ public final class ArcadeMilestones {
 
     public static boolean insertCoinComplete(MinecraftServer server, UUID player) {
         return open(server, player, INSERT_COIN_COMPLETE);
+    }
+
+    public static boolean firstArenaMatch(MinecraftServer server, UUID player) {
+        return open(server, player, FIRST_ARENA_MATCH);
+    }
+
+    public static boolean tournamentWon(MinecraftServer server, UUID player) {
+        return open(server, player, TOURNAMENT_WON);
     }
 
     private static boolean open(MinecraftServer server, UUID player, Identifier gate) {

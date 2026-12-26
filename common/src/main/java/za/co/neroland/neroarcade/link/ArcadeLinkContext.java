@@ -66,6 +66,9 @@ interface ArcadeLinkContext {
     /** The cabinet {@code player} is seated at right now, as a coordinate-free view; empty when not seated. */
     Optional<CabinetInfo> cabinetOf(UUID player);
 
+    /** The loaded tournaments {@code player} signed up for, as numbers only; nobody else's. */
+    List<TournamentInfo> tournamentsOf(UUID player);
+
     // --- import helpers ---------------------------------------------------------------------------
 
     /** The vanilla chat filter's verdict on a title for {@code player}: true = allowed. */
@@ -93,5 +96,24 @@ interface ArcadeLinkContext {
      */
     record CabinetInfo(String dimensionId, int cabinets, boolean host, int seat, String phase, String multiplayer,
             int seats, @Nullable String cartridgeId, @Nullable String lineageRoot, @Nullable String title) {
+    }
+
+    /**
+     * One tournament as an entrant may see it in the app: no other entrant, no coordinate.
+     *
+     * @param dimensionId the dimension id; only its display name leaves the server
+     * @param title       the game's title
+     * @param phase       {@code Tournament.Phase} name
+     * @param format      {@code Tournament.Format} name
+     * @param round       the round being played (1-based), 0 outside {@code RUNNING}
+     * @param rounds      how many there are, 0 before the start
+     * @param entrants    how many signed up
+     * @param secondsLeft until sign-up closes or the current call runs out
+     * @param number      the requester's entrant number
+     * @param place       the requester's place once done (1 to 3), 0 for none
+     * @param called      true when it is the requester's turn
+     */
+    record TournamentInfo(String dimensionId, String title, String phase, String format, int round, int rounds,
+            int entrants, int secondsLeft, int number, int place, boolean called) {
     }
 }

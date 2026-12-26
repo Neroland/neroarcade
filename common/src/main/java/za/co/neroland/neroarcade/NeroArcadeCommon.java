@@ -101,6 +101,8 @@ public final class NeroArcadeCommon {
         //    hooks and other Core progression listeners join this slot later.
         ArcadeServer.init();
         QuestHooks.init();
+        za.co.neroland.neroarcade.tournament.TournamentDesks.init();
+        za.co.neroland.neroarcade.cabinet.ArenaPadBlockEntity.init();
         // Nero Mods Demo: NeroArcade's exhibit in Core's demo world. Core's demo worlds exist on Minecraft 26.3 and newer.
         //? if >=26.3
         za.co.neroland.neroarcade.demo.NeroArcadeDemoModule.register();

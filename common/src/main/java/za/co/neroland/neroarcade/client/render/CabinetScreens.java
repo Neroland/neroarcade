@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.neroarcade.NeroArcadeCommon;
 import za.co.neroland.neroarcade.block.ArcadeBlockProperties;
 import za.co.neroland.neroarcade.block.CabinetStatus;
+import za.co.neroland.neroarcade.bus.HoloProjectorBlockEntity;
 import za.co.neroland.neroarcade.bus.MarqueeScreenBlockEntity;
 import za.co.neroland.neroarcade.cabinet.ArcadeCabinetBlockEntity;
 import za.co.neroland.neroarcade.cabinet.BusPhase;
@@ -42,6 +43,8 @@ import za.co.neroland.neroarcade.network.MatchPhasePayload;
 import za.co.neroland.neroarcade.runtime.ArcadeRuntime;
 import za.co.neroland.neroarcade.runtime.MatchResult;
 import za.co.neroland.neroarcade.runtime.MatchState;
+import za.co.neroland.neroarcade.tournament.BracketView;
+import za.co.neroland.neroarcade.tournament.TournamentDeskBlockEntity;
 
 /**
  * What each cabinet's screen shows and the pool of textures that show it. Decided per cabinet from its block state
@@ -58,21 +61,55 @@ import za.co.neroland.neroarcade.runtime.MatchState;
  * </ul>
  *
  * Each screen is redrawn at most once per client tick and re-uploaded only when its pixels change. At most
- * {@link TextureLru#DEFAULT_CAP} screens hold a texture; the rest draw nothing until a slot frees. Render thread
- * only. CLIENT-ONLY.
+ * {@link TextureLru#DEFAULT_CAP} screens hold a texture; the rest draw nothing until a slot frees; Holo-Arenas
+ * have {@link RenderPlan#ARENA_TEXTURES} of their own. Render thread only. CLIENT-ONLY.
  */
 public final class CabinetScreens {
 
-    private static final TextureLru LRU = new TextureLru(TextureLru.DEFAULT_CAP);
-    private static final ScreenTexture[] TEXTURES = new ScreenTexture[TextureLru.DEFAULT_CAP];
-    private static final long[] DRAWN_AT = new long[TextureLru.DEFAULT_CAP];
-    private static final long[] DRAWN_FOR = new long[TextureLru.DEFAULT_CAP];
+    private static final Pool SCREENS = new Pool("cabinet_screen_", TextureLru.DEFAULT_CAP);
+    /** The arenas' own few textures, so a hall full of cabinets never leaves an arena without its floor. */
+    private static final Pool ARENAS = new Pool("arena_", RenderPlan.ARENA_TEXTURES);
     private static final Map<Long, GameCache> GAMES = new HashMap<>();
     /** Node → the host it last mirrored (for the 5 s "ABANDONED" frame after the host is gone). */
     private static final Map<Long, Long> LAST_HOST = new HashMap<>();
     /** How long a node keeps an abandoned match's results frame (003 §3.5: 5 s). */
     public static final int ABANDONED_TICKS = 100;
     private static @Nullable ScreenRenderer renderer;
+
+    /** A fixed number of dynamic textures and what each one last showed. */
+    private static final class Pool {
+        final String name;
+        final TextureLru lru;
+        final ScreenTexture[] textures;
+        final long[] drawnAt;
+        final long[] drawnFor;
+
+        Pool(String name, int cap) {
+            this.name = name;
+            lru = new TextureLru(cap);
+            textures = new ScreenTexture[cap];
+            drawnAt = new long[cap];
+            drawnFor = new long[cap];
+        }
+
+        void releaseIdle(long now) {
+            lru.releaseIdle(now, TextureLru.IDLE_TICKS, slot -> {
+                if (textures[slot] != null) {
+                    textures[slot].invalidate();
+                }
+            });
+        }
+
+        void clear() {
+            lru.clear();
+            for (int i = 0; i < textures.length; i++) {
+                if (textures[i] != null) {
+                    textures[i].close();
+                    textures[i] = null;
+                }
+            }
+        }
+    }
 
     /** A cabinet's synced cartridge, resolved once: the game (null if unreadable here) and an attract arena. */
     private record GameCache(CabinetClientInfo info, @Nullable ResolvedGame game, @Nullable MatchState arena,
@@ -121,29 +158,35 @@ public final class CabinetScreens {
     /** Takes (or keeps) {@code key}'s texture slot and redraws it once per client tick; null = no slot free. */
     private static @Nullable Identifier draw(long key, long now, ThemePalettes.Theme theme,
             java.util.function.Consumer<ScreenRenderer> painter) {
-        return draw(key, now, theme, painter, 1);
+        return draw(SCREENS, key, now, theme, painter, 1, false);
     }
 
     /** As above, repainting at most every {@code every} ticks once the texture holds this screen. */
     private static @Nullable Identifier draw(long key, long now, ThemePalettes.Theme theme,
             java.util.function.Consumer<ScreenRenderer> painter, int every) {
-        int slot = LRU.acquire(key, now);
+        return draw(SCREENS, key, now, theme, painter, every, false);
+    }
+
+    /** As above, in {@code pool}; {@code cutout} leaves the picture's palette index 0 transparent. */
+    private static @Nullable Identifier draw(Pool pool, long key, long now, ThemePalettes.Theme theme,
+            java.util.function.Consumer<ScreenRenderer> painter, int every, boolean cutout) {
+        int slot = pool.lru.acquire(key, now);
         if (slot < 0) {
             return null;
         }
-        ScreenTexture texture = TEXTURES[slot];
+        ScreenTexture texture = pool.textures[slot];
         if (texture == null) {
             texture = new ScreenTexture(Identifier.fromNamespaceAndPath(NeroArcadeCommon.MOD_ID,
-                    "dynamic/cabinet_screen_" + slot));
-            TEXTURES[slot] = texture;
+                    "dynamic/" + pool.name + slot));
+            pool.textures[slot] = texture;
         }
-        boolean due = DRAWN_AT[slot] != now && (every <= 1 || Math.floorMod(now, every) == 0);
-        if (due || DRAWN_FOR[slot] != key || !texture.ready()) {
-            DRAWN_AT[slot] = now;
-            DRAWN_FOR[slot] = key;
+        boolean due = pool.drawnAt[slot] != now && (every <= 1 || Math.floorMod(now, every) == 0);
+        if (due || pool.drawnFor[slot] != key || !texture.ready()) {
+            pool.drawnAt[slot] = now;
+            pool.drawnFor[slot] = key;
             ScreenRenderer r = renderer(theme);
             painter.accept(r);
-            texture.upload(r, theme, ArcadeClientConfig.scanlines());
+            texture.upload(r, theme, ArcadeClientConfig.scanlines(), cutout);
         }
         return texture.ready() ? texture.id() : null;
     }
@@ -203,6 +246,77 @@ public final class CabinetScreens {
         }, 10);
     }
 
+    // --- the Tournament Desk and the Holo-Arena ----------------------------------------------------------
+
+    private static final long DESK_KEY = 0x0DE5_0000_0000_0000L;
+    private static final long ARENA_KEY = 0x0A2E_0000_0000_0000L;
+    private static final long FIGURES_KEY = 0x0F16_0000_0000_0000L;
+
+    /** A desk's own screen: its bracket, or the title card while no tournament is on. Null = no slot free. */
+    public static @Nullable Identifier prepareDesk(TournamentDeskBlockEntity desk, long now) {
+        BracketView view = desk.view();
+        return draw(desk.getBlockPos().asLong() ^ DESK_KEY, now, ThemePalettes.Theme.NEON_VOID, r -> {
+            if (view == null) {
+                r.drawDeskIdle((int) now);
+            } else {
+                r.drawBracket(view, (int) now);
+            }
+        }, 10);
+    }
+
+    /**
+     * What an arena shows: the live match of its host, else the cartridge's attract run, else its empty board. Null
+     * without a readable game.
+     */
+    public static ArenaGeometry.@Nullable Scene arenaScene(HoloProjectorBlockEntity projector) {
+        BlockPos host = projector.clientDisplayOf();
+        if (host == null || projector.getLevel() == null || !projector.getLevel().isLoaded(host)
+                || !(projector.getLevel().getBlockEntity(host) instanceof ArcadeCabinetBlockEntity hostBe)) {
+            return null;
+        }
+        GameCache game = cache(hostBe);
+        if (game.game() == null) {
+            return null;
+        }
+        ClientMatch match = ClientMatches.get(host);
+        if (match != null && match.latest() != null && match.busPhase() != BusPhase.IDLE
+                && match.busPhase() != BusPhase.LOBBY) {
+            return new ArenaGeometry.Scene(match.latest(), match.spriteMap(),
+                    match.positions(ClientMatches.now() << 8), match.walking() ? match.mySeat() : -1);
+        }
+        AttractPlayer demo = replayOf(game);
+        if (demo != null && demo.showsMatch()) {
+            return new ArenaGeometry.Scene(demo.state(), game.map(), EntityPositions.AUTHORITATIVE, -1);
+        }
+        return game.arena() == null ? null
+                : new ArenaGeometry.Scene(game.arena(), game.map(), EntityPositions.AUTHORITATIVE, -1);
+    }
+
+    /** The arena's floor: the board alone while its figures stand on it, else the whole match lying flat. */
+    public static @Nullable Identifier prepareArenaFloor(HoloProjectorBlockEntity projector,
+            ArenaGeometry.Scene scene, boolean standing, long now) {
+        return draw(ARENAS, projector.getBlockPos().asLong() ^ ARENA_KEY, now, scene.map().theme(), r -> {
+            if (standing) {
+                r.drawArenaFloor(scene.state(), scene.positions());
+            } else {
+                r.drawMatch(scene.state(), scene.map(), scene.positions(), (int) now);
+            }
+        }, 1, false);
+    }
+
+    /** The figure sprites of a theme and pawn, shared by every arena that uses them. */
+    public static @Nullable Identifier prepareFigures(SpriteMap map, long now) {
+        return draw(ARENAS, FIGURES_KEY ^ map.theme().ordinal() * 256L + map.pawnSprite(), now, map.theme(),
+                r -> r.drawFigureAtlas(map), 40, true);
+    }
+
+    /** The bracket on the marquee's bus, or null when its desk has no tournament. */
+    private static @Nullable BracketView marqueeBracket(MarqueeScreenBlockEntity marquee) {
+        BlockPos desk = marquee.clientDeskPos();
+        return desk != null && marquee.getLevel() != null && marquee.getLevel().isLoaded(desk)
+                && marquee.getLevel().getBlockEntity(desk) instanceof TournamentDeskBlockEntity be ? be.view() : null;
+    }
+
     // --- marquee (003 §5, 004 §4.6) --------------------------------------------------------------------
 
     /** Salt for the marquee's second (score strip) slot key. */
@@ -234,6 +348,11 @@ public final class CabinetScreens {
         }
         if (marqueeMatch(marquee) != null) {
             return prepare(hostBe, now);
+        }
+        BracketView bracket = marqueeBracket(marquee);
+        if (bracket != null) {
+            return draw(marquee.getBlockPos().asLong(), now, ThemePalettes.Theme.NEON_VOID,
+                    r -> r.drawBracket(bracket, (int) now)); // between a tournament's matches
         }
         GameCache game = cache(hostBe);
         AttractPlayer demo = replayOf(game);
@@ -269,6 +388,7 @@ public final class CabinetScreens {
     private static @Nullable Identifier prepareDemoStrip(MarqueeScreenBlockEntity marquee, long now) {
         BlockPos host = marquee.clientDisplayOf();
         if (host == null || marquee.getLevel() == null || !marquee.getLevel().isLoaded(host)
+                || marqueeBracket(marquee) != null
                 || !(marquee.getLevel().getBlockEntity(host) instanceof ArcadeCabinetBlockEntity hostBe)) {
             return null;
         }
@@ -536,11 +656,8 @@ public final class CabinetScreens {
         for (Holo holo : HOLOS.values()) {
             holo.preview.advance(1);
         }
-        LRU.releaseIdle(now, TextureLru.IDLE_TICKS, slot -> {
-            if (TEXTURES[slot] != null) {
-                TEXTURES[slot].invalidate();
-            }
-        });
+        SCREENS.releaseIdle(now);
+        ARENAS.releaseIdle(now);
         if (now % 200 == 0 && GAMES.size() > TextureLru.DEFAULT_CAP * 4) {
             GAMES.clear();
         }
@@ -551,22 +668,18 @@ public final class CabinetScreens {
 
     /** Screens holding a texture now (budget readout). */
     public static int live() {
-        return LRU.size();
+        return SCREENS.lru.size();
     }
 
     /** Disconnect / resource reload: free every texture. */
     public static void clear() {
-        LRU.clear();
-        for (int i = 0; i < TEXTURES.length; i++) {
-            if (TEXTURES[i] != null) {
-                TEXTURES[i].close();
-                TEXTURES[i] = null;
-            }
-        }
+        SCREENS.clear();
+        ARENAS.clear();
         GAMES.clear();
         LAST_HOST.clear();
         AttractReplays.clear();
         DuplicatorRenderer.clear();
+        HoloProjectorRenderer.clear();
         HOLOS.clear();
         renderer = null;
     }

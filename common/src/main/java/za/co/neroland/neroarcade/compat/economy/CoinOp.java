@@ -20,6 +20,8 @@ public final class CoinOp {
     public static final String REASON_SEAT = "arcade_coin_op";
     public static final String REASON_DOWNLOAD = "arcade_download";
 
+    public static final String REASON_TOURNAMENT = "arcade_tournament";
+
     private CoinOp() {
     }
 
@@ -58,6 +60,40 @@ public final class CoinOp {
         }
         try {
             return seam.onDownload(server, downloader, author, listingId, null);
+        } catch (RuntimeException | LinkageError e) {
+            Seams.failed(CoinOpSeam.MOD_ID, e);
+            return false;
+        }
+    }
+
+    /** The largest prize pot an organiser may set; 0 while prize pots are off or NeroEconomy is absent. */
+    public static int potLimit() {
+        return Seams.coinOpBridged() ? NeroArcadeConfig.ECONOMY_TOURNAMENT_POT_MAX.get() : 0;
+    }
+
+    /** Whether {@code organiser} could pay {@code amount} now. Nothing is moved or held back. */
+    public static boolean canFund(MinecraftServer server, UUID organiser, int amount) {
+        if (amount <= 0) {
+            return true;
+        }
+        if (amount > potLimit()) {
+            return false;
+        }
+        try {
+            return Seams.coinOp().canPay(server, organiser, amount);
+        } catch (RuntimeException | LinkageError e) {
+            Seams.failed(CoinOpSeam.MOD_ID, e);
+            return false;
+        }
+    }
+
+    /** Pays a tournament's pot from its organiser to its winner. @return true when the winner has it */
+    public static boolean payPot(MinecraftServer server, UUID organiser, UUID winner, int amount) {
+        if (amount <= 0 || amount > potLimit() || organiser == null || winner == null || organiser.equals(winner)) {
+            return false;
+        }
+        try {
+            return Seams.coinOp().payPot(server, organiser, winner, amount);
         } catch (RuntimeException | LinkageError e) {
             Seams.failed(CoinOpSeam.MOD_ID, e);
             return false;

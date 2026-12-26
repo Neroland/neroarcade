@@ -79,6 +79,7 @@ public final class ArcadePrivacy {
         ServerHooks.onStopping(server -> {
             COOLDOWN.clear();
             LoadedBenches.clear();
+            za.co.neroland.neroarcade.tournament.TournamentDesks.clear();
             sweptFor = null;
             ticksSinceSweep = 0;
         });

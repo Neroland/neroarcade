@@ -129,6 +129,50 @@
         -27
       ],
       "screenTicks": 30
+    },
+    {
+      "slug": "holo_arena",
+      "camera": [
+        13.5,
+        203.2,
+        -3.2
+      ],
+      "yaw": 200.0,
+      "pitch": 22.0,
+      "settleTicks": 160
+    },
+    {
+      "slug": "arena_from_the_pad",
+      "camera": [
+        15.5,
+        201.1,
+        -4.5
+      ],
+      "yaw": 180.0,
+      "pitch": 14.0,
+      "settleTicks": 100
+    },
+    {
+      "slug": "tournament_desk",
+      "camera": [
+        19.0,
+        202.4,
+        -18.2
+      ],
+      "yaw": 172.0,
+      "pitch": 14.0,
+      "settleTicks": 100
+    },
+    {
+      "slug": "champions_cups",
+      "camera": [
+        23.5,
+        202.4,
+        -19.8
+      ],
+      "yaw": 180.0,
+      "pitch": 30.0,
+      "settleTicks": 60
     }
   ]
 }

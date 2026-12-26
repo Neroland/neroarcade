@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass",
+    "D": "minecraft:diamond",
+    "N": "#nerolandcore:materials/nero_alloy",
+    "M": "neroarcade:marquee_screen",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "GDG",
+    "NMN",
+    "INI"
+  ],
+  "result": {
+    "id": "neroarcade:holo_projector",
+    "count": 1
+  }
+}

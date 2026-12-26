@@ -34,7 +34,7 @@ class PlayerKeyedStateInventoryTest {
 
     /** Store names registered with {@link NeroArcadeData} in production. */
     private static final Set<String> ERASERS =
-            Set.of("leaderboards", "credit", "exchange", "drafts", "seats", "benches", "exports", "link");
+            Set.of("leaderboards", "credit", "exchange", "drafts", "seats", "benches", "exports", "link", "tournaments");
 
     /**
      * "File#field" (or "File" for a SavedData) -> eraser name, or "transient: ..." / "none: ..." saying why no
@@ -64,6 +64,7 @@ class PlayerKeyedStateInventoryTest {
             Map.entry("LinkRateLimiter#calls", "link"),
             Map.entry("RecordCoalescer#windows", "link"),
             // memory only, self-pruning to who is present right now
+            Map.entry("TournamentDeskBlockEntity#announced", "tournaments"),
             Map.entry("LinkBusBlockEntity#sentBoards",
                     "transient: board version sent to each player near a marquee; pruned to current viewers every send"),
             Map.entry("MatchHost#knownViewers",
@@ -141,7 +142,7 @@ class PlayerKeyedStateInventoryTest {
         }
         assertEquals(List.of("ArcadePrivacy.java:EXPORTS_ERASER", "ArcadePrivacy.java:LoadedBenches.ERASER",
                 "ArcadeServer.java:SEATS_ERASER", "Boards.java:CREDIT_ERASER", "Boards.java:LEADERBOARD_ERASER",
-                "Exchange.java:DRAFTS_ERASER", "Exchange.java:EXCHANGE_ERASER", "NeroArcadeLinkModule.java:linkEraser"),
+                "Exchange.java:DRAFTS_ERASER", "Exchange.java:EXCHANGE_ERASER", "NeroArcadeLinkModule.java:linkEraser", "TournamentDesks.java:ERASER"),
                 callers.stream().sorted().toList());
     }
 }

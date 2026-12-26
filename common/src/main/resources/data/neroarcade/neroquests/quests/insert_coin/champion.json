@@ -1,0 +1,25 @@
+{
+  "title": "quest.neroarcade.insert_coin.champion.title",
+  "description": "quest.neroarcade.insert_coin.champion.desc",
+  "icon": "neroarcade:champions_cup",
+  "prerequisites": [
+    "neroarcade:insert_coin/head_to_head"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroarcade:tournament_won"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 250
+    },
+    {
+      "type": "neroquests:currency",
+      "amount": 100
+    }
+  ],
+  "scope": "player"
+}

@@ -17,7 +17,9 @@ whether your name is shown, and how to get a copy of your data or have it erased
   score: it does not say who played, and taking a cartridge out and putting it back in can count again. Hearts is a
   count; who hearted what is remembered only until the server restarts, to stop double hearts.
 - **Drafts** you import from the NeroLink app wait at the Exchange for you only, for up to 30 days.
-- **Your seat** at a cabinet is remembered only while you sit there, never on disk.
+- **Tournaments** you sign up for are remembered only while they run, never on disk, and screens show your entrant
+  number, not your name. A **Champion's Cup** you win names you only if credit is on, and anyone can wipe it.
+- **Your seat** at a cabinet or on an Arena Pad is remembered only while you sit there, never on disk.
 
 The server does **not** keep a history of the games you played, your button presses after a match, your chat, or
 where you were.

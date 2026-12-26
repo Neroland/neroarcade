@@ -131,7 +131,7 @@ public final class Exchange {
         return NeroArcadeConfig.EXCHANGE_ENABLED.get();
     }
 
-    static boolean isOp(ServerPlayer player) {
+    public static boolean isOp(ServerPlayer player) {
         //? if >=26.4 {
         return Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
                 net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)).test(player.createCommandSourceStack());

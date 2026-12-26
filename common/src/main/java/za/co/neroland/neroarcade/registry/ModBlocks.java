@@ -18,16 +18,21 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.neroarcade.NeroArcadeCommon;
+import za.co.neroland.neroarcade.block.ArcadeBlockProperties;
 import za.co.neroland.neroarcade.block.ArcadeCabinetBlock;
 import za.co.neroland.neroarcade.block.ArcadeExchangeBlock;
+import za.co.neroland.neroarcade.block.ArenaPadBlock;
 import za.co.neroland.neroarcade.block.CartridgeDuplicatorBlock;
+import za.co.neroland.neroarcade.block.ChampionsCupBlock;
 import za.co.neroland.neroarcade.block.GameBenchBlock;
+import za.co.neroland.neroarcade.block.HoloProjectorBlock;
 import za.co.neroland.neroarcade.block.LinkBusBlock;
 import za.co.neroland.neroarcade.block.LinkCableBlock;
 import za.co.neroland.neroarcade.block.MarqueeScreenBlock;
+import za.co.neroland.neroarcade.block.TournamentDeskBlock;
 
 /**
- * NeroArcade's seven blocks (004 "Registry ids"). The cabinet and the bench are live; the duplicator, exchange,
+ * NeroArcade's thirteen blocks (004 "Registry ids"). The cabinet and the bench are live; the duplicator, exchange,
  * marquee, bus and cable place and render now and get their behaviour in Stage 4. Hardware is metal: a pickaxe
  * mines it ({@code minecraft:mineable/pickaxe}), no tool tier needed.
  */
@@ -73,6 +78,33 @@ public final class ModBlocks {
                     //?} else {
                     /*.strength(0.5F).noOcclusion().sound(SoundType.WOOL)));
                     *///?}
+
+    /** Set into the floor; its lens glows while it shows a game. */
+    public static final RegistryEntry<Block> HOLO_PROJECTOR = register(ArcadeIds.HOLO_PROJECTOR,
+            key -> new HoloProjectorBlock(hardware(key)
+                    .lightLevel(state -> state.getValue(ArcadeBlockProperties.ACTIVE) ? 10 : 2)));
+
+    public static final RegistryEntry<Block> ARENA_PAD = register(ArcadeIds.ARENA_PAD,
+            key -> new ArenaPadBlock(hardware(key)
+                    .lightLevel(state -> state.getValue(ArcadeBlockProperties.ACTIVE) ? 9
+                            : state.getValue(ArcadeBlockProperties.LINKED) ? 4 : 0)));
+
+    /** Holds a running tournament's prizes: explosions leave it alone. */
+    public static final RegistryEntry<Block> TOURNAMENT_DESK = register(ArcadeIds.TOURNAMENT_DESK,
+            key -> new TournamentDeskBlock(hardware(key).strength(3.0F, 1200.0F)
+                    //? if >=26.3 {
+                    .pushReaction(PushReaction.IMMOVEABLE)
+                    //?} else {
+                    /*.pushReaction(PushReaction.BLOCK)
+                    *///?}
+            ));
+
+    public static final RegistryEntry<Block> CHAMPIONS_CUP = register(ArcadeIds.CHAMPIONS_CUP,
+            key -> new ChampionsCupBlock(hardware(key)));
+    public static final RegistryEntry<Block> CHAMPIONS_CUP_SILVER = register(ArcadeIds.CHAMPIONS_CUP_SILVER,
+            key -> new ChampionsCupBlock(hardware(key)));
+    public static final RegistryEntry<Block> CHAMPIONS_CUP_BRONZE = register(ArcadeIds.CHAMPIONS_CUP_BRONZE,
+            key -> new ChampionsCupBlock(hardware(key)));
 
     private ModBlocks() {
     }

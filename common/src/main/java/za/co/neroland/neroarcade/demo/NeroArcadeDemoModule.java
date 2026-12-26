@@ -43,15 +43,19 @@ import za.co.neroland.neroarcade.registry.ModBlocks;
 import za.co.neroland.neroarcade.registry.ModItems;
 import za.co.neroland.neroarcade.runtime.Replay;
 import za.co.neroland.neroarcade.runtime.ShippedReplays;
+import za.co.neroland.neroarcade.tournament.BracketView;
+import za.co.neroland.neroarcade.tournament.Tournament;
+import za.co.neroland.neroarcade.tournament.TournamentDeskBlockEntity;
 
-// NeroArcade's exhibit in a Neroland Core Nero Mods Demo world: five stops facing the path through the middle of the
+// NeroArcade's exhibit in a Neroland Core Nero Mods Demo world: six stops along the path through the middle of the
 // plot. North: the gallery's four-cabinet link row under a Marquee Screen, and three solo cabinets. South: a Game Bench
-// with a game in its rack, a loaded Cartridge Duplicator and an Arcade Exchange listing the example games. Every
+// with a game in its rack, a loaded Cartridge Duplicator and an Arcade Exchange listing the example games. East,
+// across the path: a Holo-Arena one visitor can play from its Arena Pad, a Tournament Desk and the Champion's Cups. Every
 // cartridge is a shipped one (no author, credit "Gallery"). Fixed offsets only, and nothing about the player is read or
 // stored.
 public final class NeroArcadeDemoModule implements DemoModule {
 
-    private static final DemoFootprint FOOTPRINT = DemoFootprint.of(26, 17);
+    private static final DemoFootprint FOOTPRINT = DemoFootprint.of(48, 17);
 
     // The north stops face south across the path, the south stops face north; each stands in front of its back wall.
     private static final int NORTH_WALL = 1;
@@ -62,6 +66,18 @@ public final class NeroArcadeDemoModule implements DemoModule {
     private static final List<String> SOLO_GAMES = List.of("serpent_garden", "gunner_ring", "stack_nine");
     private static final String BENCH_GAME = "paddle_duel";
     private static final String COPY_GAME = "lane_hopper";
+    // The arena: a sixteen by sixteen game for one player, its projector set into the path.
+    private static final String ARENA_GAME = "serpent_garden";
+    private static final int ARENA_X = 35;
+    private static final int PATH_Z = 8;
+    private static final int PAD_X = 43;
+    private static final int PAD_Z = 11;
+    private static final int EAST_FRONT = 45;
+    private static final int EAST_WALL = 46;
+    // What the display desk shows: a score attack with six entrants, number 4 called; no player is behind any of them.
+    private static final BracketView SHOWCASE_SCORES = new BracketView(Tournament.Phase.RUNNING,
+            Tournament.Format.SCORE_ATTACK, 6, 4, 0, 60, 0,
+            new int[] {120, 90, 210, BracketView.WAITING, BracketView.WAITING, BracketView.WAITING});
     // The listing date of the exhibit's games in epoch seconds (2026-12-24): fixed, so every demo world is the same.
     private static final long LISTED_AT = 1_798_070_400L;
 
@@ -107,6 +123,9 @@ public final class NeroArcadeDemoModule implements DemoModule {
         gameBench(ctx);
         duplicator(ctx);
         exchange(ctx);
+        arena(ctx);
+        tournament(ctx);
+        arenaCables(ctx);
     }
 
     // --- north ------------------------------------------------------------------------------------------
@@ -200,6 +219,73 @@ public final class NeroArcadeDemoModule implements DemoModule {
         }
         barrel(ctx, 22, SOUTH_FRONT, Direction.NORTH, blanks);
         sign(ctx, "exchange", 21.5, 4.0, SOUTH_FRONT + 0.5);
+    }
+
+    // --- east -------------------------------------------------------------------------------------------
+
+    private static void arena(DemoBuildContext ctx) {
+        floor(ctx, 27, 47, 0, 16);
+        ctx.set(ctx.at(ARENA_X, 0, PATH_Z), ModBlocks.HOLO_PROJECTOR.get().defaultBlockState()
+                .setValue(ArcadeBlockProperties.FACING, Direction.WEST));
+        ctx.set(ctx.at(PAD_X, 1, PAD_Z), ModBlocks.ARENA_PAD.get().defaultBlockState()
+                .setValue(ArcadeBlockProperties.FACING, Direction.WEST));
+        sign(ctx, "arena", PAD_X + 0.5, 3.0, PAD_Z + 0.5);
+    }
+
+    private static void tournament(DemoBuildContext ctx) {
+        // two thick: the cables stand in the inner layer
+        for (int z = 0; z <= 7; z++) {
+            for (int y = 1; y <= 5; y++) {
+                ctx.set(ctx.at(EAST_WALL, y, z), Blocks.DEEPSLATE_TILES.defaultBlockState());
+                ctx.set(ctx.at(EAST_WALL + 1, y, z), Blocks.DEEPSLATE_TILES.defaultBlockState());
+            }
+        }
+        List<Block> cups = List.of(ModBlocks.CHAMPIONS_CUP.get(), ModBlocks.CHAMPIONS_CUP_SILVER.get(),
+                ModBlocks.CHAMPIONS_CUP_BRONZE.get());
+        for (int i = 0; i < cups.size(); i++) {
+            ctx.set(ctx.at(EAST_FRONT, 1, i), Blocks.POLISHED_BLACKSTONE.defaultBlockState());
+            ctx.set(ctx.at(EAST_FRONT, 2, i), cups.get(i).defaultBlockState()
+                    .setValue(ArcadeBlockProperties.FACING, Direction.WEST));
+        }
+        GalleryCommands.placeShowcaseCabinet(ctx.level(), ctx.at(EAST_FRONT, 1, 3), GalleryLayout.Facing.WEST,
+                ARENA_GAME);
+        BlockPos desk = ctx.at(EAST_FRONT, 1, 5);
+        ctx.set(desk, ModBlocks.TOURNAMENT_DESK.get().defaultBlockState()
+                .setValue(ArcadeBlockProperties.FACING, Direction.WEST));
+        if (ctx.level().getBlockEntity(desk) instanceof TournamentDeskBlockEntity display) {
+            display.showcase(SHOWCASE_SCORES);
+        }
+        ctx.set(ctx.at(EAST_FRONT, 3, 5), ModBlocks.MARQUEE_SCREEN.get().defaultBlockState()
+                .setValue(ArcadeBlockProperties.FACING, Direction.WEST)
+                .setValue(ArcadeBlockProperties.SCALE, GalleryLayout.MARQUEE_SCALE));
+        sign(ctx, "tournament", EAST_FRONT - 0.5, 5.6, 3.5);
+    }
+
+    // One bus: under the path from the projector to the wall, up to the hub and the machines, and across to the pad.
+    private static void arenaCables(DemoBuildContext ctx) {
+        for (int x = ARENA_X; x <= EAST_WALL; x++) {
+            cable(ctx, x, -1, PATH_Z);
+        }
+        cable(ctx, EAST_WALL, -1, 7);
+        cable(ctx, EAST_WALL, -1, 6);
+        cable(ctx, EAST_WALL, 0, 6);
+        ctx.set(ctx.at(EAST_WALL, 1, 6), ModBlocks.LINK_BUS.get().defaultBlockState()
+                .setValue(ArcadeBlockProperties.FACING, Direction.WEST));
+        for (int z = 5; z >= 3; z--) {
+            cable(ctx, EAST_WALL, 1, z);
+        }
+        cable(ctx, EAST_WALL, 2, 5);
+        cable(ctx, EAST_WALL, 3, 5);
+        for (int z = PATH_Z + 1; z <= PAD_Z; z++) {
+            cable(ctx, PAD_X, -1, z);
+        }
+        cable(ctx, PAD_X, 0, PAD_Z);
+    }
+
+    // Joined to whatever already stands around it; what is set later joins it in turn.
+    private static void cable(DemoBuildContext ctx, int x, int y, int z) {
+        BlockPos pos = ctx.at(x, y, z);
+        ctx.set(pos, Block.updateFromNeighbourShapes(ModBlocks.LINK_CABLE.get().defaultBlockState(), ctx.level(), pos));
     }
 
     // --- shared -----------------------------------------------------------------------------------------

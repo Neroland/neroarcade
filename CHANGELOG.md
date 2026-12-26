@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-25
+
+### Added
+
+- **Holo-Arena.** Set a **Holo-Projector** into a flat floor, cable it to a Link Bus, and the linked game is drawn on the
+  floor around it in light, one block for each cell. It changes no blocks. A comparator reads the state of the match.
+- **Arena Pad.** Stand on it to take a seat and play on foot: walk to steer, jump and sneak for the two actions. Pads and
+  cabinets can share a match.
+- **Tournament Desk.** Sign-up, bracket and prizes for one Link Bus: a knockout for 4 to 16 players in two-player versus
+  games, or best of three runs in one-player games. It holds the cartridge and nine prize stacks.
+- **Champion's Cup** in gold, silver and bronze for the first three places. It names the winner only with credit on, and
+  sneak-use wipes the name.
+- Optional prize pot with NeroEconomy, paid by the organiser to the winner. Off by default
+  (`economy.tournamentPotMax`). `tournament.enabled` turns tournaments off.
+- Two quests (Larger Than Life, Champion), three trophies (Larger Than Life, Champion, Undisputed) and a statistic for
+  tournaments won. They are records only and lock nothing.
+- A threshold channel for packs and other mods, `neroarcade:tournament_finished`.
+- NeroLink: a section with the tournaments you signed up for (link schema 2). It never lists other players.
+- The gallery has a Holo-Arena wing, and the exhibit in the demo world has an arena and a tournament corner.
+
+### Changed
+
+- A Link Bus takes up to 48 Link Cables instead of 16, so the cables can reach around an arena.
+- Requires Neroland Core 1.38.0.
+- Builds against NeroEconomy 0.15.0.
+
+### Fixed
+
+- The Marquee Screen's picture no longer hides the inner edge of its frame at larger sizes.
+- The gallery's back walls no longer show gaps of sky.
+
 ## [0.10.0] - 2026-12-24
 
 ### Added
@@ -478,7 +509,7 @@ Fixed — final review:
 
 ### Not in this release (scope cuts)
 
-- **0.2.0:** the Holo-Arena (playing a game out in real blocks at world scale), tournaments, a cross-server
+- **0.2.0:** the Holo-Arena (playing a game out at world scale), tournaments, a cross-server
   exchange, NeroNotes soundtrack chips and sprite editors. Tournaments and soundtracks have quiet seams only.
 - The companion app's **"Challenge a friend"** action: there is no way yet for both players to agree to it.
 - **Coin-op is built but disabled by default** (`economy.coinOp=false`); it needs NeroEconomy and an operator who

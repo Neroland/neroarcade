@@ -32,6 +32,7 @@ public final class ScreenTexture {
     private long lastChecksum;
     private ThemePalettes.@Nullable Theme lastTheme;
     private boolean lastScanlines;
+    private boolean lastCutout;
     private int uploads;
 
     public ScreenTexture(Identifier id) {
@@ -44,13 +45,19 @@ public final class ScreenTexture {
 
     /** Uploads the renderer's current frame if it differs from what the GPU has. */
     public void upload(ScreenRenderer renderer, ThemePalettes.Theme theme, boolean scanlines) {
+        upload(renderer, theme, scanlines, false);
+    }
+
+    /** As above; {@code cutout} leaves palette index 0 transparent. */
+    public void upload(ScreenRenderer renderer, ThemePalettes.Theme theme, boolean scanlines, boolean cutout) {
         long checksum = renderer.checksum();
         //? if >=26.4 {
         net.minecraft.client.renderer.texture.TextureResources current = texture;
         //?} else {
         /*DynamicTexture current = texture;
         *///?}
-        if (current != null && checksum == lastChecksum && theme == lastTheme && scanlines == lastScanlines) {
+        if (current != null && checksum == lastChecksum && theme == lastTheme && scanlines == lastScanlines
+                && cutout == lastCutout) {
             return;
         }
         //? if >=26.4 {
@@ -89,10 +96,12 @@ public final class ScreenTexture {
         for (int ty = 0; ty < ScreenPixels.TEXTURE; ty++) {
             for (int tx = 0; tx < ScreenPixels.TEXTURE; tx++) {
                 //? if >=1.21.2 {
-                image.setPixel(tx, ty, ScreenPixels.texel(pixels, theme, scanlines, tx, ty));
+                image.setPixel(tx, ty, cutout ? ScreenPixels.cutout(pixels, theme, tx, ty)
+                        : ScreenPixels.texel(pixels, theme, scanlines, tx, ty));
                 //?} else {
                 /*// 1.21.1's NativeImage takes ABGR; texel(..) is ARGB, so swap red and blue.
-                int argb = ScreenPixels.texel(pixels, theme, scanlines, tx, ty);
+                int argb = cutout ? ScreenPixels.cutout(pixels, theme, tx, ty)
+                        : ScreenPixels.texel(pixels, theme, scanlines, tx, ty);
                 image.setPixelRGBA(tx, ty, (argb & 0xFF00FF00) | ((argb >> 16) & 0xFF) | ((argb & 0xFF) << 16));
                 *///?}
             }
@@ -108,6 +117,7 @@ public final class ScreenTexture {
         lastChecksum = checksum;
         lastTheme = theme;
         lastScanlines = scanlines;
+        lastCutout = cutout;
     }
 
     /** True once something was uploaded. */

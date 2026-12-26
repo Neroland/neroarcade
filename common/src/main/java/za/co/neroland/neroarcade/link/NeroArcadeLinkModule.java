@@ -37,15 +37,17 @@ import za.co.neroland.neroarcade.server.ServerHooks;
 public final class NeroArcadeLinkModule {
 
     public static final String MODULE_ID = NeroArcadeCommon.MOD_ID;
-    public static final int SCHEMA_VERSION = 1;
+    public static final int SCHEMA_VERSION = 2;
 
     public static final String SECTION_LIBRARY = "library";
     public static final String SECTION_LEADERBOARD = "leaderboard";
     public static final String SECTION_CABINETS = "cabinets";
+    /** Since schema 2: the tournaments the requester signed up for. */
+    public static final String SECTION_TOURNAMENT = "tournament";
     public static final String SECTION_EVENTS = "events";
     public static final String SECTION_WIKI = "wiki";
     public static final List<String> SECTIONS = List.of(SECTION_LIBRARY, SECTION_LEADERBOARD, SECTION_CABINETS,
-            SECTION_EVENTS, SECTION_WIKI);
+            SECTION_EVENTS, SECTION_WIKI, SECTION_TOURNAMENT);
 
     public static final String ACTION_EXPORT = "export_cartridge";
     public static final String ACTION_IMPORT = "import_cartridge";

@@ -12,5 +12,9 @@
   "demo.neroarcade.duplicator.title": "Cartridge Duplicator",
   "demo.neroarcade.duplicator.try": "Open it and press Copy",
   "demo.neroarcade.exchange.title": "Arcade Exchange",
-  "demo.neroarcade.exchange.try": "Open it and download a game"
+  "demo.neroarcade.exchange.try": "Open it and download a game",
+  "demo.neroarcade.arena.title": "Holo-Arena",
+  "demo.neroarcade.arena.try": "Step on the pad, jump when ready, then walk to play",
+  "demo.neroarcade.tournament.title": "Tournament Desk",
+  "demo.neroarcade.tournament.try": "Runs sign-up, matches and prizes for its row"
 }

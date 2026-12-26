@@ -5,6 +5,12 @@
     "neroarcade:link_bus",
     "neroarcade:link_cable",
     "neroarcade:marquee_screen",
-    "neroarcade:game_bench"
+    "neroarcade:game_bench",
+    "neroarcade:holo_projector",
+    "neroarcade:arena_pad",
+    "neroarcade:tournament_desk",
+    "neroarcade:champions_cup",
+    "neroarcade:champions_cup_silver",
+    "neroarcade:champions_cup_bronze"
   ]
 }

@@ -30,10 +30,13 @@ public class MarqueeScreenBlockEntity extends BlockEntity {
 
     private static final String KEY_BUS = "bus";
     private static final String KEY_DISPLAY_OF = "display_of";
+    private static final String KEY_DESK = "desk";
 
     private long busId;
     private @Nullable BlockPos displayOf;
     private @Nullable BlockPos clientDisplayOf;
+    private @Nullable BlockPos deskPos;
+    private @Nullable BlockPos clientDeskPos;
     private boolean firstTick = true;
 
     public MarqueeScreenBlockEntity(BlockPos pos, BlockState state) {
@@ -53,12 +56,19 @@ public class MarqueeScreenBlockEntity extends BlockEntity {
         return clientDisplayOf;
     }
 
-    /** The hub's assignment: {@code hostPos} null = a bus with no host. */
-    public void assignBus(long newBusId, @Nullable BlockPos hostPos) {
+    /** Client side: the Tournament Desk on this marquee's bus, whose bracket it shows between matches, or null. */
+    public @Nullable BlockPos clientDeskPos() {
+        return clientDeskPos;
+    }
+
+    /** The hub's assignment: {@code hostPos} null = a bus with no host, {@code desk} null = no Tournament Desk. */
+    public void assignBus(long newBusId, @Nullable BlockPos hostPos, @Nullable BlockPos desk) {
         BlockPos display = hostPos == null ? null : hostPos.immutable();
-        if (busId == newBusId && Objects.equals(displayOf, display)) {
+        BlockPos deskAt = desk == null ? null : desk.immutable();
+        if (busId == newBusId && Objects.equals(displayOf, display) && Objects.equals(deskPos, deskAt)) {
             return;
         }
+        deskPos = deskAt;
         busId = newBusId;
         displayOf = display;
         sync();
@@ -66,7 +76,7 @@ public class MarqueeScreenBlockEntity extends BlockEntity {
 
     public void leaveBus(long fromBus) {
         if (busId == fromBus) {
-            assignBus(0L, null);
+            assignBus(0L, null, null);
         }
     }
 
@@ -125,6 +135,8 @@ public class MarqueeScreenBlockEntity extends BlockEntity {
         busId = input.getLongOr(KEY_BUS, 0L);
         long display = input.getLongOr(KEY_DISPLAY_OF, 0L);
         clientDisplayOf = display == 0L ? null : BlockPos.of(display);
+        long desk = input.getLongOr(KEY_DESK, 0L);
+        clientDeskPos = desk == 0L ? null : BlockPos.of(desk);
     }
 
     @Override
@@ -136,6 +148,9 @@ public class MarqueeScreenBlockEntity extends BlockEntity {
         CompoundTag tag = new CompoundTag();
         if (displayOf != null) {
             tag.putLong(KEY_DISPLAY_OF, displayOf.asLong());
+        }
+        if (deskPos != null) {
+            tag.putLong(KEY_DESK, deskPos.asLong());
         }
         return tag;
     }

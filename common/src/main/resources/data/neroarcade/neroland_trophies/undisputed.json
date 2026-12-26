@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "icon": "neroarcade:tournament_desk",
+  "tier": "gold",
+  "trigger": {
+    "type": "stat",
+    "stat_type": "minecraft:custom",
+    "stat": "neroarcade:tournaments_won",
+    "at_least": 10
+  },
+  "hidden": false,
+  "title": "trophy.neroarcade.undisputed.title",
+  "description": "trophy.neroarcade.undisputed.description",
+  "requires_mod": "neroarcade",
+  "category": "neroarcade",
+  "order": 100
+}

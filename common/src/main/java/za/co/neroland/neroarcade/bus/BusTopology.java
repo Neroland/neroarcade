@@ -13,11 +13,12 @@ import net.minecraft.core.BlockPos;
 
 /**
  * One Link Bus as discovery found it (003 §3.2): a breadth-first walk from the hub through Link Cable blocks that
- * collects adjacent cabinets (lower halves) and Marquee Screens. Pure — the world is a {@link BusWorld} — so the
+ * collects adjacent cabinets (lower halves), Arena Pads, Marquee Screens, a Holo-Projector and a Tournament Desk. Pure — the world is a {@link BusWorld} — so the
  * limits are unit-tested.
  *
  * <ul>
- *   <li><b>≤ {@value #MAX_CABLES} cables</b>: the 17th is not walked (it stays dark).</li>
+ *   <li><b>≤ {@value #MAX_CABLES} cables</b>: the next one is not walked (it stays dark); enough to run
+ *       from the middle of the largest arena to its edge.</li>
  *   <li><b>≤ {@value #MAX_CABINETS} cabinets</b>: a 5th goes to {@link #overflow} ("BUS FULL").</li>
  *   <li><b>One bus per cabinet</b>: a cabinet another bus already holds goes to {@link #conflicts} and is
  *       skipped.</li>
@@ -27,18 +28,23 @@ import net.minecraft.core.BlockPos;
  * </ul>
  *
  * @param busId     the hub's {@code BlockPos.asLong()} — stable, needs no saved data
- * @param cabinets  lower halves, discovery order
+ * @param cabinets  the seat blocks in discovery order: cabinets' lower halves and Arena Pads (a pad never hosts)
  * @param marquees  marquee screens, discovery order (≤ {@value #MAX_MARQUEES})
  * @param cables    cable positions walked
  * @param overflow  cabinets past the cap
  * @param conflicts cabinets claimed by another bus
+ * @param projectors Holo-Projectors (≤ {@value #MAX_PROJECTORS})
+ * @param desks     Tournament Desks (≤ {@value #MAX_DESKS})
  */
 public record BusTopology(long busId, BlockPos busPos, List<BlockPos> cabinets, List<BlockPos> marquees,
-        List<BlockPos> cables, List<BlockPos> overflow, List<BlockPos> conflicts) {
+        List<BlockPos> cables, List<BlockPos> overflow, List<BlockPos> conflicts,
+        List<BlockPos> projectors, List<BlockPos> desks) {
 
-    public static final int MAX_CABLES = 16;
+    public static final int MAX_CABLES = 48;
     public static final int MAX_CABINETS = 4;
     public static final int MAX_MARQUEES = 4;
+    public static final int MAX_PROJECTORS = 1;
+    public static final int MAX_DESKS = 1;
 
     /** Neighbour offsets in {@code Direction} order: down, up, north, south, west, east. */
     private static final int[][] OFFSETS = {
@@ -52,6 +58,14 @@ public record BusTopology(long busId, BlockPos busPos, List<BlockPos> cabinets, 
         cables = List.copyOf(cables);
         overflow = List.copyOf(overflow);
         conflicts = List.copyOf(conflicts);
+        projectors = List.copyOf(projectors);
+        desks = List.copyOf(desks);
+    }
+
+    /** A bus without a projector or a desk. */
+    public BusTopology(long busId, BlockPos busPos, List<BlockPos> cabinets, List<BlockPos> marquees,
+            List<BlockPos> cables, List<BlockPos> overflow, List<BlockPos> conflicts) {
+        this(busId, busPos, cabinets, marquees, cables, overflow, conflicts, List.of(), List.of());
     }
 
     /** An empty bus (multiplayer disabled, or nothing attached). */
@@ -80,6 +94,8 @@ public record BusTopology(long busId, BlockPos busPos, List<BlockPos> cabinets, 
         List<BlockPos> cables = new ArrayList<>();
         List<BlockPos> overflow = new ArrayList<>();
         List<BlockPos> conflicts = new ArrayList<>();
+        List<BlockPos> projectors = new ArrayList<>();
+        List<BlockPos> desks = new ArrayList<>();
         Set<Long> visited = new HashSet<>();
         Deque<BlockPos> queue = new ArrayDeque<>();
         visited.add(origin.asLong());
@@ -98,7 +114,7 @@ public record BusTopology(long busId, BlockPos busPos, List<BlockPos> cabinets, 
                             queue.addLast(next);
                         }
                     }
-                    case CABINET -> {
+                    case CABINET, PAD -> {
                         if (claimedElsewhere != null && claimedElsewhere.test(next.asLong())) {
                             conflicts.add(next);
                         } else if (cabinets.size() < MAX_CABINETS) {
@@ -113,13 +129,31 @@ public record BusTopology(long busId, BlockPos busPos, List<BlockPos> cabinets, 
                             marquees.add(next);
                         }
                     }
+                    case PROJECTOR -> collect(projectors, next, MAX_PROJECTORS, claimedElsewhere);
+                    case DESK -> collect(desks, next, MAX_DESKS, claimedElsewhere);
                     default -> {
                         // NONE and other hubs end the walk here
                     }
                 }
             }
         }
-        return new BusTopology(origin.asLong(), origin, cabinets, marquees, cables, overflow, conflicts);
+        return new BusTopology(origin.asLong(), origin, cabinets, marquees, cables, overflow, conflicts,
+                projectors, desks);
+    }
+
+    private static void collect(List<BlockPos> into, BlockPos pos, int cap, LongPredicate claimedElsewhere) {
+        if (into.size() < cap && (claimedElsewhere == null || !claimedElsewhere.test(pos.asLong()))) {
+            into.add(pos);
+        }
+    }
+
+    /** Every block only one bus may hold: seat blocks, marquees, the projector and the desk. */
+    public List<BlockPos> claimed() {
+        List<BlockPos> out = new ArrayList<>(cabinets);
+        out.addAll(marquees);
+        out.addAll(projectors);
+        out.addAll(desks);
+        return out;
     }
 
     /** Every position this bus holds (hub, cables, cabinets, marquees) as packed longs. */
@@ -127,8 +161,7 @@ public record BusTopology(long busId, BlockPos busPos, List<BlockPos> cabinets, 
         Set<Long> out = new LinkedHashSet<>();
         out.add(busId);
         cables.forEach(p -> out.add(p.asLong()));
-        cabinets.forEach(p -> out.add(p.asLong()));
-        marquees.forEach(p -> out.add(p.asLong()));
+        claimed().forEach(p -> out.add(p.asLong()));
         return out;
     }
 
@@ -159,7 +192,7 @@ public record BusTopology(long busId, BlockPos busPos, List<BlockPos> cabinets, 
         for (BlockPos p : all) {
             (chosen.contains(p) ? in : out).add(p);
         }
-        return new BusTopology(busId, busPos, in, marquees, cables, out, conflicts);
+        return new BusTopology(busId, busPos, in, marquees, cables, out, conflicts, projectors, desks);
     }
 
     /** The cabinet's index on this bus, or -1. */

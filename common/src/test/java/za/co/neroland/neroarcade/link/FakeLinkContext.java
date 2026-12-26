@@ -30,6 +30,7 @@ final class FakeLinkContext implements ArcadeLinkContext {
     final Map<String, LeaderboardTable.Board> boards = new LinkedHashMap<>();
     final Set<UUID> optedIn = new LinkedHashSet<>();
     final Map<UUID, CabinetInfo> cabinets = new LinkedHashMap<>();
+    final Map<UUID, List<TournamentInfo>> tournaments = new LinkedHashMap<>();
     final Set<String> blockedTitles = new LinkedHashSet<>();
     /** When set, the title filter answers later (the test completes it). */
     CompletableFuture<Boolean> pendingFilter;
@@ -117,6 +118,11 @@ final class FakeLinkContext implements ArcadeLinkContext {
     @Override
     public Optional<CabinetInfo> cabinetOf(UUID player) {
         return Optional.ofNullable(cabinets.get(player));
+    }
+
+    @Override
+    public List<TournamentInfo> tournamentsOf(UUID player) {
+        return tournaments.getOrDefault(player, List.of());
     }
 
     @Override

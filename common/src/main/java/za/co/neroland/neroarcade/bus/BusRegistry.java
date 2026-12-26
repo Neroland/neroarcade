@@ -27,7 +27,7 @@ public final class BusRegistry {
         final Map<Long, BusTopology> buses = new HashMap<>();
         /** Member position → bus (hub, cables, cabinets, marquees). */
         final Map<Long, Long> members = new HashMap<>();
-        /** Cabinet / marquee position → the bus that holds it. */
+        /** Cabinet, pad, marquee, projector or desk position → the bus that holds it. */
         final Map<Long, Long> claims = new HashMap<>();
         final Set<Long> dirty = new HashSet<>();
     }
@@ -52,8 +52,7 @@ public final class BusRegistry {
         for (long member : topology.members()) {
             d.members.put(member, topology.busId());
         }
-        topology.cabinets().forEach(p -> d.claims.put(p.asLong(), topology.busId()));
-        topology.marquees().forEach(p -> d.claims.put(p.asLong(), topology.busId()));
+        topology.claimed().forEach(p -> d.claims.put(p.asLong(), topology.busId()));
     }
 
     /** Drops a bus (hub broken or unloaded). @return what it held, or null */

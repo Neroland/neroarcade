@@ -1,0 +1,25 @@
+{
+  "title": "quest.neroarcade.insert_coin.larger_than_life.title",
+  "description": "quest.neroarcade.insert_coin.larger_than_life.desc",
+  "icon": "neroarcade:arena_pad",
+  "prerequisites": [
+    "neroarcade:insert_coin/linked_up"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroarcade:first_arena_match"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 120
+    },
+    {
+      "type": "neroquests:currency",
+      "amount": 50
+    }
+  ],
+  "scope": "player"
+}

@@ -75,6 +75,10 @@ public final class CabinetInteraction {
         if (host != null && host.phase().running()) {
             return deny(cabinet, player, "neroarcade.cabinet.msg.eject_in_progress");
         }
+        if (za.co.neroland.neroarcade.tournament.TournamentDesks.running((ServerLevel) cabinet.getLevel(),
+                cabinet.busId())) {
+            return deny(cabinet, player, "neroarcade.cabinet.msg.eject_tournament");
+        }
         //? if >=26.4 {
         boolean op = Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
                 net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)).test(player.createCommandSourceStack());
@@ -142,6 +146,7 @@ public final class CabinetInteraction {
             case CONFLICT -> deny(cabinet, player, "neroarcade.cabinet.msg.conflict");
             case NO_SEAT_HERE -> deny(cabinet, player, "neroarcade.cabinet.msg.no_seat_here");
             case HOT_SEAT_HOST -> deny(cabinet, player, "neroarcade.cabinet.msg.hot_seat_host");
+            case RESERVED -> deny(cabinet, player, "neroarcade.cabinet.msg.reserved");
         };
     }
 

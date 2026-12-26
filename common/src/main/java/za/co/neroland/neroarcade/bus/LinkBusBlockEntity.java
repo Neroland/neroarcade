@@ -27,12 +27,14 @@ import za.co.neroland.neroarcade.board.LeaderboardStore;
 import za.co.neroland.neroarcade.cabinet.ArcadeCabinetBlockEntity;
 import za.co.neroland.neroarcade.cabinet.BusPhase;
 import za.co.neroland.neroarcade.cabinet.BusRole;
+import za.co.neroland.neroarcade.cabinet.BusSeatNode;
 import za.co.neroland.neroarcade.cabinet.LevelHostEnv;
 import za.co.neroland.neroarcade.cabinet.MatchHost;
 import za.co.neroland.neroarcade.config.NeroArcadeConfig;
 import za.co.neroland.neroarcade.game.ResolvedGame;
 import za.co.neroland.neroarcade.platform.Services;
 import za.co.neroland.neroarcade.registry.ModBlockEntities;
+import za.co.neroland.neroarcade.tournament.TournamentDeskBlockEntity;
 
 /**
  * The Link Bus hub (003 §3): owns its bus's discovery. Runtime only — nothing is saved; a hub that loads simply
@@ -95,21 +97,15 @@ public class LinkBusBlockEntity extends BlockEntity {
         topology = next;
         BusRegistry.SERVER.put(dim, next);
         if (previous != null) {
-            for (BlockPos gone : previous.cabinets()) {
-                ArcadeCabinetBlockEntity c = cabinetAt(gone);
-                if (!next.cabinets().contains(gone) && c != null) {
-                    c.leaveBus(busId);
-                }
-            }
-            for (BlockPos gone : previous.marquees()) {
-                MarqueeScreenBlockEntity m = marqueeAt(gone);
-                if (!next.marquees().contains(gone) && m != null) {
-                    m.leaveBus(busId);
+            java.util.Collection<BlockPos> kept = next.claimed();
+            for (BlockPos gone : previous.claimed()) {
+                if (!kept.contains(gone)) {
+                    releaseAt(gone, busId);
                 }
             }
         }
         for (BlockPos gone : fullCabinets) {
-            ArcadeCabinetBlockEntity c = cabinetAt(gone);
+            BusSeatNode c = seatNodeAt(gone);
             if (!next.overflow().contains(gone) && c != null) {
                 c.leaveBus(busId);
             }
@@ -123,10 +119,10 @@ public class LinkBusBlockEntity extends BlockEntity {
 
     private void assign(BusTopology t) {
         long busId = t.busId();
-        List<ArcadeCabinetBlockEntity> cabinets = new ArrayList<>();
+        List<BusSeatNode> cabinets = new ArrayList<>();
         List<BusAssignment.Member> members = new ArrayList<>();
         for (BlockPos pos : t.cabinets()) {
-            ArcadeCabinetBlockEntity c = cabinetAt(pos);
+            BusSeatNode c = seatNodeAt(pos);
             if (c == null) {
                 continue;
             }
@@ -150,6 +146,7 @@ public class LinkBusBlockEntity extends BlockEntity {
             }
         }
         screens.addAll(t.marquees());
+        screens.addAll(t.projectors());
         for (int i = 0; i < parts.length; i++) {
             if (parts[i] == null) {
                 continue; // a linked stranger's own match is running: assigned once it ends
@@ -158,7 +155,7 @@ public class LinkBusBlockEntity extends BlockEntity {
                     screens);
         }
         for (BlockPos pos : t.overflow()) {
-            ArcadeCabinetBlockEntity c = cabinetAt(pos);
+            BusSeatNode c = seatNodeAt(pos);
             if (c != null && (c.role() == BusRole.SOLO || c.busId() == busId) && !c.ownMatchRunning()) {
                 c.assignBus(busId, BusRole.FULL, -1, null, 0, 0, List.of());
                 fullCabinets.add(pos);
@@ -167,8 +164,32 @@ public class LinkBusBlockEntity extends BlockEntity {
         for (BlockPos pos : t.marquees()) {
             MarqueeScreenBlockEntity m = marqueeAt(pos);
             if (m != null) {
-                m.assignBus(busId, hostPos);
+                m.assignBus(busId, hostPos, t.desks().isEmpty() ? null : t.desks().get(0));
             }
+        }
+        for (BlockPos pos : t.projectors()) {
+            if (loadedAt(pos) instanceof HoloProjectorBlockEntity projector) {
+                projector.assignBus(busId, hostPos);
+            }
+        }
+        for (BlockPos pos : t.desks()) {
+            if (loadedAt(pos) instanceof TournamentDeskBlockEntity desk) {
+                desk.assignBus(busId, hostPos);
+            }
+        }
+    }
+
+    /** The block at {@code pos} is no longer on this bus. */
+    private void releaseAt(BlockPos pos, long busId) {
+        BlockEntity be = loadedAt(pos);
+        if (be instanceof BusSeatNode node) {
+            node.leaveBus(busId);
+        } else if (be instanceof MarqueeScreenBlockEntity marquee) {
+            marquee.leaveBus(busId);
+        } else if (be instanceof HoloProjectorBlockEntity projector) {
+            projector.leaveBus(busId);
+        } else if (be instanceof TournamentDeskBlockEntity desk) {
+            desk.leaveBus(busId);
         }
     }
 
@@ -266,25 +287,13 @@ public class LinkBusBlockEntity extends BlockEntity {
         if (t == null) {
             return;
         }
-        for (BlockPos pos : t.cabinets()) {
-            ArcadeCabinetBlockEntity c = cabinetAt(pos);
-            if (c != null) {
-                c.leaveBus(busId);
-            }
+        for (BlockPos pos : t.claimed()) {
+            releaseAt(pos, busId);
         }
         for (BlockPos pos : fullCabinets) {
-            ArcadeCabinetBlockEntity c = cabinetAt(pos);
-            if (c != null) {
-                c.leaveBus(busId);
-            }
+            releaseAt(pos, busId);
         }
         fullCabinets.clear();
-        for (BlockPos pos : t.marquees()) {
-            MarqueeScreenBlockEntity m = marqueeAt(pos);
-            if (m != null) {
-                m.leaveBus(busId);
-            }
-        }
         for (BlockPos cable : t.cables()) {
             if (serverLevel.isLoaded(cable)) {
                 BlockState state = serverLevel.getBlockState(cable);
@@ -296,18 +305,20 @@ public class LinkBusBlockEntity extends BlockEntity {
         }
     }
 
+    private @Nullable BlockEntity loadedAt(BlockPos pos) {
+        return level == null || !level.isLoaded(pos) ? null : level.getBlockEntity(pos);
+    }
+
+    private @Nullable BusSeatNode seatNodeAt(BlockPos pos) {
+        return loadedAt(pos) instanceof BusSeatNode node ? node : null;
+    }
+
     private @Nullable ArcadeCabinetBlockEntity cabinetAt(BlockPos pos) {
-        if (level == null || !level.isLoaded(pos)) {
-            return null;
-        }
-        return level.getBlockEntity(pos) instanceof ArcadeCabinetBlockEntity c ? c : null;
+        return loadedAt(pos) instanceof ArcadeCabinetBlockEntity c ? c : null;
     }
 
     private @Nullable MarqueeScreenBlockEntity marqueeAt(BlockPos pos) {
-        if (level == null || !level.isLoaded(pos)) {
-            return null;
-        }
-        return level.getBlockEntity(pos) instanceof MarqueeScreenBlockEntity m ? m : null;
+        return loadedAt(pos) instanceof MarqueeScreenBlockEntity m ? m : null;
     }
 
     /** Real removal only: dissolve the bus with world access. */

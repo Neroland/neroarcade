@@ -16,11 +16,15 @@ import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import za.co.neroland.neroarcade.arena.ArenaFootprint;
 import za.co.neroland.neroarcade.bus.BusNode;
 import za.co.neroland.neroarcade.bus.BusTopology;
 import za.co.neroland.neroarcade.command.GalleryLayout.Cable;
 import za.co.neroland.neroarcade.command.GalleryLayout.ChipCabinet;
 import za.co.neroland.neroarcade.command.GalleryLayout.Offset;
+import za.co.neroland.neroarcade.game.CartridgeValidator;
+import za.co.neroland.neroarcade.game.ResolvedGame;
+import za.co.neroland.neroarcade.game.ValidationError;
 import za.co.neroland.neroarcade.module.ArcadeModule;
 import za.co.neroland.neroarcade.module.TestModules;
 import za.co.neroland.neroarcade.runtime.ShippedReplays;
@@ -60,6 +64,22 @@ class GalleryLayoutTest {
             put(cells, c.at(), "strip");
         }
         put(cells, GalleryLayout.HUB, "hub");
+        put(cells, GalleryLayout.ARENA_HUB, "hub");
+        put(cells, GalleryLayout.PROJECTOR, "projector");
+        put(cells, GalleryLayout.DESK, "desk");
+        put(cells, GalleryLayout.ARENA_MARQUEE, "marquee");
+        put(cells, GalleryLayout.ARENA_CABINET, "link cabinet");
+        put(cells, new Offset(GalleryLayout.ARENA_CABINET.dx(), 2, GalleryLayout.ARENA_CABINET.dz()), "top of link cabinet");
+        for (Offset pad : GalleryLayout.arenaPads()) {
+            put(cells, pad, "pad");
+        }
+        for (Offset cup : GalleryLayout.cups()) {
+            put(cells, cup, "cup");
+            put(cells, new Offset(cup.dx(), cup.dy() - 1, cup.dz()), "plinth");
+        }
+        for (Cable c : GalleryLayout.arenaCables()) {
+            put(cells, c.at(), "link cable");
+        }
         put(cells, GalleryLayout.MARQUEE, "marquee");
         put(cells, GalleryLayout.BENCH, "bench");
         put(cells, GalleryLayout.DUPLICATOR, "duplicator");
@@ -135,10 +155,54 @@ class GalleryLayoutTest {
     }
 
     @Test
+    void theArenaWingIsOneBusAroundAClearFloor() {
+        Map<Long, BusNode> nodes = new HashMap<>();
+        nodes.put(key(GalleryLayout.ARENA_HUB), BusNode.HUB);
+        nodes.put(key(GalleryLayout.ARENA_MARQUEE), BusNode.MARQUEE);
+        nodes.put(key(GalleryLayout.ARENA_CABINET), BusNode.CABINET);
+        nodes.put(key(GalleryLayout.PROJECTOR), BusNode.PROJECTOR);
+        nodes.put(key(GalleryLayout.DESK), BusNode.DESK);
+        GalleryLayout.arenaPads().forEach(p -> nodes.put(key(p), BusNode.PAD));
+        GalleryLayout.arenaCables().forEach(c -> nodes.put(key(c.at()), BusNode.CABLE));
+        Offset h = GalleryLayout.ARENA_HUB;
+        BusTopology bus = BusTopology.discover(p -> nodes.getOrDefault(p.asLong(), BusNode.NONE),
+                new BlockPos(h.dx(), h.dy(), h.dz()), p -> false);
+        assertEquals(3, bus.cabinets().size(), "the cabinet and both pads");
+        assertEquals(1, bus.marquees().size());
+        assertEquals(1, bus.projectors().size());
+        assertEquals(1, bus.desks().size());
+        assertEquals(GalleryLayout.arenaCables().size(), bus.cables().size(), "every cable is in reach");
+
+        TestModules.installShipped();
+        ArenaFootprint floor = ArenaFootprint.of(resolved(GalleryLayout.ARENA_CARTRIDGE), GalleryLayout.PROJECTOR.dx(),
+                GalleryLayout.PROJECTOR.dy(), GalleryLayout.PROJECTOR.dz());
+        assertEquals(GalleryLayout.ARENA_SIDE, floor.width());
+        assertEquals(GalleryLayout.ARENA_SIDE, floor.height());
+        Map<Long, String> cells = exhibits();
+        for (int x = floor.minX(); x < floor.minX() + floor.width(); x++) {
+            for (int z = floor.minZ(); z < floor.minZ() + floor.height(); z++) {
+                for (int y = floor.floorY(); y < floor.floorY() + ArenaFootprint.CLEAR_HEIGHT; y++) {
+                    assertTrue(GalleryLayout.inFootprint(x, y, z) && !GalleryLayout.wall(x, y, z), "clear at " + x + " " + z);
+                    assertEquals(null, cells.get(BlockPos.asLong(x, y, z)));
+                }
+            }
+        }
+    }
+
+    private static ResolvedGame resolved(String slug) {
+        try {
+            return CartridgeValidator.validate(ShippedReplays.bySlug(slug).orElseThrow().gameDef());
+        } catch (ValidationError e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    @Test
     void cableArmsMatchTheirNeighbours() {
         Map<Long, String> cells = exhibits();
         List<Cable> cables = new ArrayList<>(GalleryLayout.linkCables());
         cables.addAll(GalleryLayout.aisleStrip());
+        cables.addAll(GalleryLayout.arenaCables());
         for (Cable c : cables) {
             Offset o = c.at();
             assertEquals(joins(cells, o.dx(), o.dy(), o.dz() - 1), c.north(), "north of " + o);
@@ -154,7 +218,8 @@ class GalleryLayoutTest {
     private static boolean joins(Map<Long, String> cells, int x, int y, int z) {
         String what = cells.get(BlockPos.asLong(x, y, z));
         return what != null && (what.equals("link cable") || what.equals("strip") || what.equals("hub")
-                || what.equals("marquee") || what.startsWith("cabinet ") || what.equals("link cabinet"));
+                || what.equals("marquee") || what.equals("projector") || what.equals("pad") || what.equals("desk")
+                || what.startsWith("cabinet ") || what.equals("link cabinet"));
     }
 
     @Test

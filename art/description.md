@@ -11,11 +11,15 @@ Making a game is like filling a crafting grid. Pick an arena, a character, a goa
 - 🕹️ **Make a game in minutes.** Mix 43 module chips across arenas, characters, rules, hazards, pickups and themes. Chips are never used up, so experiment freely.
 - 👾 **Play it for real.** Sit at a cabinet and your keyboard becomes the controls. Anyone nearby can watch the screen.
 - 🔗 **Link up to four cabinets.** Run cables between them for co-op or versus. No friends online? A computer opponent steps in.
+- 🕺 **Step inside the game.** A Holo-Projector draws a match on your floor in light, one block for each square. Stand on an Arena Pad and play it on foot.
+- 🏆 **Hold a tournament.** A Tournament Desk takes the sign-ups, runs the bracket, and hands out your prizes and a Champion's Cup.
 - 📺 **Put the scores up in lights.** A Marquee Screen up to four blocks wide shows the live match and the top ten.
 - 🥇 **Chase the record.** Every game keeps a top ten and your personal best.
 - 💾 **Share your hits.** Publish at the Arcade Exchange, download what others made, give hearts, and remix the ones you love.
 
 ![Four linked cabinets beneath a big marquee scoreboard](https://raw.githubusercontent.com/Neroland/neroarcade/main/art/gallery/neroarcade_gallery_05_link_row_marquee.png)
+
+![A game drawn in light on the floor](https://raw.githubusercontent.com/Neroland/neroarcade/main/art/gallery/neroarcade_gallery_10_holo_arena.png)
 
 ## Your first hour
 

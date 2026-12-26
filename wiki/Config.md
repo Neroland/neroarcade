@@ -45,6 +45,7 @@ Cabinets and the Duplicator do not use power in this version, so there is no pow
 | --- | --- | --- |
 | `multiplayer.enabled` | true | Link Buses join nothing; every cabinet plays on its own. |
 | `leaderboards.enabled` | true | Finished matches write no rows or personal bests; existing boards stay and are shown. |
+| `tournament.enabled` | true | Tournament Desks open no sign-ups; one already running plays to its end. |
 | `exchange.enabled` | true | The Arcade Exchange refuses every action (listings stay); the app's export and import are off too. |
 | `link.enabled` | true | NeroArcade does not register with the NeroLink companion app (restart). |
 | `link.actions.export_cartridge` | true | The app cannot export a cartridge. |
@@ -58,6 +59,7 @@ Cabinets and the Duplicator do not use power in this version, so there is no pow
 | `exchange.pageSize` | 8 | 4–16 | Listings per Exchange page. |
 | `economy.coinOp` | false | | With NeroEconomy installed, taking a cabinet seat costs `economy.coinOpPrice`. A refused payment gives the seat back. If NeroEconomy is installed but its economy is switched off, every seat is refused. |
 | `economy.coinOpPrice` | 10 | 0–10000 | Price of one seat. |
+| `economy.tournamentPotMax` | 0 | 0–1000000 | Largest prize pot an organiser may put up at a [Tournament Desk](Tournaments.md), paid from their own balance to the winner (0 = no prize pots). |
 | `economy.downloadPrice` | 0 | 0–10000 | Price of one Exchange download, paid to the game's builder (0 = free). |
 
 ## Privacy and limits (server)

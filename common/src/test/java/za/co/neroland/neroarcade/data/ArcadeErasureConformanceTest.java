@@ -45,6 +45,8 @@ import za.co.neroland.neroarcade.privacy.CreditOptIn;
 import za.co.neroland.neroarcade.privacy.PrivacyExport;
 import za.co.neroland.neroarcade.privacy.Tombstones;
 import za.co.neroland.neroarcade.server.ArcadeServer;
+import za.co.neroland.neroarcade.tournament.Tournament;
+import za.co.neroland.neroarcade.tournament.TournamentDesks;
 
 /**
  * Stage 6 gate: POPIA/GDPR <b>erasure conformance</b> for NeroArcade, run through Core's {@link ErasureConformance}
@@ -78,6 +80,9 @@ class ArcadeErasureConformanceTest {
     private LeaderboardStore boards;
     private CreditOptIn credit;
     private ExchangeStore exchange;
+    // held here: the desk set keeps weak references
+    private TournamentDesks.EntrantHolder subjectDesk;
+    private TournamentDesks.EntrantHolder bystanderDesk;
     private LinkErasureFixture.Seeded link;
     private BenchDraft subjectBench;
     private BenchDraft bystanderBench;
@@ -124,6 +129,11 @@ class ArcadeErasureConformanceTest {
         LoadedBenches.add(subjectHolder);
         LoadedBenches.add(bystanderHolder);
 
+        subjectDesk = desk(subject);
+        bystanderDesk = desk(bystander);
+        TournamentDesks.add(subjectDesk);
+        TournamentDesks.add(bystanderDesk);
+
         PrivacyExport.overrideDirectory(exports);
         PrivacyExport.write(exports, subject, PrivacyExport.build(subject, boards, exchange, credit,
                 new PrivacyExport.Settings(90, 365, 30), PrivacyExport.Live.NONE, NOW));
@@ -143,8 +153,26 @@ class ArcadeErasureConformanceTest {
         }
     }
 
+    /** A loaded desk with {@code entrant} signed up. */
+    private static TournamentDesks.EntrantHolder desk(UUID entrant) {
+        Tournament tournament = new Tournament(Tournament.Format.KNOCKOUT, 0);
+        tournament.join(entrant);
+        return new TournamentDesks.EntrantHolder() {
+            @Override
+            public boolean forget(UUID player) {
+                return tournament.leave(player);
+            }
+
+            @Override
+            public boolean holds(UUID player) {
+                return tournament.numberOf(player) > 0;
+            }
+        };
+    }
+
     @AfterEach
     void restore() {
+        TournamentDesks.clear();
         added.forEach(NeroArcadeData::removeStore);
         added.clear();
         if (coreRegistered) {
@@ -170,6 +198,7 @@ class ArcadeErasureConformanceTest {
         all.addAll(Exchange.erasers());
         all.addAll(ArcadePrivacy.erasers());
         all.addAll(ArcadeServer.erasers());
+        all.add(TournamentDesks.ERASER);
         all.add(link.eraser());
         return all;
     }
@@ -185,6 +214,7 @@ class ArcadeErasureConformanceTest {
                 .probe("neroarcade:bench.rate", BenchActions::holdsWindow)
                 .probe("neroarcade:seats", SeatRegistry.SERVER::isSeated)
                 .probe("neroarcade:benches", LoadedBenches::holdsAuthor)
+                .probe("neroarcade:tournaments", TournamentDesks::holds)
                 .probe("neroarcade:exports.file", u -> PrivacyExport.exists(exports, u))
                 .probe("neroarcade:exports.cooldown", ArcadePrivacy.COOLDOWN::holds)
                 .probe("neroarcade:link", link.holds());
@@ -205,7 +235,8 @@ class ArcadeErasureConformanceTest {
 
     @Test
     void theRegisteredStoresAreExactlyTheInventory() {
-        assertEquals(List.of("leaderboards", "credit", "exchange", "drafts", "benches", "exports", "seats", "link"),
+        assertEquals(List.of("leaderboards", "credit", "exchange", "drafts", "benches", "exports", "seats", "tournaments",
+                        "link"),
                 allErasers().stream().map(NeroArcadeData.StoreEraser::name).toList());
     }
 

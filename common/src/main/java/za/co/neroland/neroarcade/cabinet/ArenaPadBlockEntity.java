@@ -141,6 +141,11 @@ public class ArenaPadBlockEntity extends BlockEntity implements SeatHolder, BusS
     // --- BusSeatNode ------------------------------------------------------------------------------
 
     @Override
+    public BlockPos seatPos() {
+        return getBlockPos();
+    }
+
+    @Override
     public boolean hasCartridge() {
         return false;
     }

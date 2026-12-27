@@ -306,6 +306,12 @@ public class ArcadeCabinetBlockEntity extends BlockEntity implements SeatHolder,
         return cartridge;
     }
 
+    @Override
+    public BlockPos seatPos() {
+        return getBlockPos();
+    }
+
+    @Override
     public boolean hasCartridge() {
         return !cartridge.isEmpty();
     }

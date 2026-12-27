@@ -8,10 +8,18 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.neroarcade.game.ResolvedGame;
 
-/** A block entity that takes one of a Link Bus's four seat places: the arcade cabinet and the Arena Pad. */
+/**
+ * A block entity that takes one of a Link Bus's four seat places: the arcade cabinet and the Arena Pad.
+ *
+ * <p>Every method here needs a name of its own. A method named like a vanilla one ({@code getBlockPos}) that a block
+ * entity only inherits is renamed in the block entity but not here on the remapped Minecraft lines (Fabric below 26.1),
+ * and the first call then fails with an {@link AbstractMethodError}. {@code InterfaceLinkageTest} guards this for every
+ * interface.
+ */
 public interface BusSeatNode {
 
-    BlockPos getBlockPos();
+    /** Where this seat place stands. */
+    BlockPos seatPos();
 
     /** Whether a cartridge sits here (a pad never holds one, so it never hosts). */
     boolean hasCartridge();

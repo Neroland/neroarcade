@@ -134,7 +134,7 @@ public class LinkBusBlockEntity extends BlockEntity {
         BlockPos hostPos = null;
         for (int i = 0; i < parts.length; i++) {
             if (parts[i] != null && parts[i].role() == BusElection.Role.HOST) {
-                hostPos = cabinets.get(i).getBlockPos();
+                hostPos = cabinets.get(i).seatPos();
             }
         }
         int slots = BusAssignment.slots(parts);
@@ -142,7 +142,7 @@ public class LinkBusBlockEntity extends BlockEntity {
         List<BlockPos> screens = new ArrayList<>();
         for (int i = 0; i < parts.length; i++) {
             if (parts[i] != null && parts[i].role() != BusElection.Role.HOST) {
-                screens.add(cabinets.get(i).getBlockPos());
+                screens.add(cabinets.get(i).seatPos());
             }
         }
         screens.addAll(t.marquees());

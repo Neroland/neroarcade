@@ -7,8 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-27
+
+### Fixed
+
+- A Link Bus Hub cabled to an Arcade Cabinet or an Arena Pad could crash the game on Fabric for Minecraft 1.21.11 and
+  older.
+- Crash reports about another mod's failed mixin are no longer sent as NeroArcade's.
+
 ### Changed
 
+- Requires Neroland Core 1.39.1.
+- Updated NeoForge for 26.4.1 to 26.4.1.7-beta, NeoForm for 26.1.2 to 26.1.2-2 and the Neroland convention plugins to
+  0.6.3.
 - For contributors: the Run, Debug and Server tasks in the workspace now build the Neroland mods they need before the game
   starts, through `tools/launch.py`, and the Fabric jars Gradle asks for whichever loader you start. They also cover
   Minecraft 26.4.1.

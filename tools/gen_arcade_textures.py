@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Generate every PNG (and .mcmeta) NeroArcade ships, deterministically, from one colour table.
 
+Block textures are finished by ``tools/neroland_style.py`` (``save_block``) after they are drawn, so the files under
+``textures/block`` have slightly brighter shading than the painters below; glow layers, ``ink`` and
+``exchange_screen`` stay as drawn. Item and screen textures are written as drawn.
+
 Hardware textures are 16x16 per block face: flat fill + two value steps (body / body-light bevel,
 body / body-dark recess), a third step only for the 1-px trim seam. No gradients, dithering or noise.
 Emissive parts live on their own ``<part>_glow.png`` overlay with a transparent background.
@@ -33,6 +37,8 @@ try:
 except ImportError:  # pragma: no cover
     sys.stderr.write("Pillow is required: pip install pillow\n")
     sys.exit(2)
+
+import neroland_style
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(REPO_ROOT, "common", "src", "main", "resources", "assets", "neroarcade")
@@ -1039,9 +1045,23 @@ def render(path):
     return out.im if isinstance(out, Img) else out
 
 
+def is_block(path):
+    return path.startswith("block/")
+
+
+def shipped(path):
+    """The texture as it ships: a block texture is finished in the Neroland style, anything else is as drawn."""
+    im = render(path)
+    if is_block(path):
+        return neroland_style.finish(im, os.path.basename(path)[:-4], "neroarcade")
+    return im
+
+
 def save_png(im, dest):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    if im.mode == "P":
+    if is_block(os.path.relpath(dest, TEX).replace(os.sep, "/")):
+        neroland_style.save_block(im, dest)
+    elif im.mode == "P":
         im.save(dest, "PNG", transparency=0, optimize=False)
     else:
         im.save(dest, "PNG", optimize=False)
@@ -1082,7 +1102,7 @@ def check():
         if not os.path.exists(dest):
             problems.append("missing: " + path)
             continue
-        want = render(path)
+        want = shipped(path)
         try:
             have = Image.open(dest)
             have.load()
@@ -1093,6 +1113,8 @@ def check():
             problems.append("size %s != %s: %s" % (have.size, want.size, path))
         elif not same_pixels(have, want):
             problems.append("pixels differ: " + path)
+        if is_block(path) and not neroland_style.is_finished(have):
+            problems.append("not finished by neroland_style: " + path)
         if path.startswith("screen/") and not path.startswith("screen/font/") and have.mode != "P":
             problems.append("not indexed: " + path)
         if path in MCMETA:

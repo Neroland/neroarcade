@@ -5,7 +5,7 @@ dependency (see the economy flag below); NeroLink and NeroQuests are reached onl
 
 ## Version pin and floor
 
-`nerolandcore_version` in `gradle.properties` (currently **1.15.0**) is the Core version NeroArcade compiles
+`nerolandcore_version` in `gradle.properties` (currently **1.39.2**) is the Core version NeroArcade compiles
 against. Every manifest derives its floor from it, so the loader refuses a Core older than the one NeroArcade was
 built against:
 

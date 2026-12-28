@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-28
+
+### Changed
+
+- Block textures have new, slightly brighter shading. Every block keeps its own colours.
+- Glowing parts and the Arcade Exchange screen are unchanged.
+- Requires Neroland Core 1.39.2.
+- For contributors: block textures are finished by `tools/neroland_style.py` (`--check`).
+
 ## [0.11.1] - 2026-12-27
 
 ### Fixed

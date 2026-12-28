@@ -5,7 +5,7 @@
 NeroArcade is a Minecraft mod for building, playing and sharing mini games inside Minecraft. It is part of
 the Neroland mod family and is built on **Neroland Core**.
 
-**Status: 0.11.1 (`mod_version`; Core pin 1.39.1).** 0.11.0 adds the Holo-Arena and tournaments (see "Holo-Arena and
+**Status: 0.12.0 (`mod_version`; Core pin 1.39.2).** 0.11.0 adds the Holo-Arena and tournaments (see "Holo-Arena and
 tournament invariants"). 0.10.0 adds `demo/NeroArcadeDemoModule`, the exhibit for Core's
 Nero Mods Demo world (`>=26.3` only; it places the gallery's link row through `GalleryCommands.placeLinkRow` and uses only
 shipped cartridges, so a changed `GalleryLayout` link row changes the exhibit; check it with `:fabric:26.4.1:captureDemo`,
@@ -32,7 +32,7 @@ no new block or item, nothing stored, no Java or manifest dependency on NeroColo
 | `common/src/main/resources/` | Shared assets, lang, mixin config, `pack.mcmeta`, mod-list logo |
 | `common/src/test/java/` | Plain-JVM JUnit 5 tests (wired into the NeoForge cells) |
 | `fabric/`, `forge/`, `neoforge/` | One branch per loader: entry points, network + platform implementations, manifest templates |
-| `tools/` | `ecj.prefs`, `merge_lang.py` + `lang/` fragments, `gen_logo.py`, the Gradle MCP server |
+| `tools/` | `ecj.prefs`, `merge_lang.py` + `lang/` fragments, `gen_arcade_textures.py`, `neroland_style.py`, `gen_logo.py`, the Gradle MCP server |
 | `art/` | Logo outputs and the website / CurseForge descriptions |
 | `wiki/` | Player-facing wiki pages, published to the public GitHub wiki |
 
@@ -329,6 +329,11 @@ and JVM. Desync is a defect, and `ReplayTest` pins final state hashes per exampl
   where the gallery's block still stands, discards its cartridges (never dropped) and unpublishes its listings
   (`GalleryCommands.GALLERY_AUTHOR`). It writes no board, counts no play and fires no milestone
   (`GallerySafetyScanTest`). Client command roots are `nsarcgallery` / `nsarcber`, never `neroarcade`.
+- **Block textures are finished in the Neroland style.** Draw them in `tools/gen_arcade_textures.py`, which writes
+  `textures/block` through `tools/neroland_style.py` (`save_block`); both have `--check`. The step keeps every pixel's
+  colour and only changes shading, with one fixed curve for every texture. It leaves glow layers, screens (`*_glow`,
+  `exchange_screen`), `ink` and natural blocks as drawn, by name. Never run a hue change over a block, and never put
+  `textures/screen/**` or item textures through it.
 - **Not done:** hiding the vanilla hotbar and crosshair while seated — no sibling has a per-loader precedent yet
   (NeoForge `RenderGuiLayerEvent.Pre`, Forge overlay cancel, Fabric HUD element replacement); revisit with Stage 8.
 

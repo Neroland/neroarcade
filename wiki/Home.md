@@ -5,7 +5,7 @@ Player- and server-owner documentation for **NeroArcade**, part of the Neroland 
 
 Fabric supports Minecraft 1.20 through 1.20.6. Forge supports 1.20 through 1.20.4 and 1.20.6.
 NeoForge supports 1.20.2 through 1.20.6. Legacy NeoForge 1.20.1 uses the Forge jar. Use Neroland
-Core 1.39.1 or newer (below 2.0), Java 17 through 1.20.4, and Java 21 for 1.20.5 and 1.20.6. Minecraft 26.4 is
+Core 1.39.2 or newer (below 2.0), Java 17 through 1.20.4, and Java 21 for 1.20.5 and 1.20.6. Minecraft 26.4 is
 supported on NeoForge, Fabric and Forge.
 
 NeroArcade lets you make mini games inside Minecraft and play them with friends. A game is built from **module
@@ -21,7 +21,7 @@ floor to play a game on foot, and run a tournament with prizes at a **Tournament
 
 ![A Holo-Arena](https://raw.githubusercontent.com/Neroland/neroarcade/main/art/gallery/neroarcade_gallery_10_holo_arena.png)
 
-> **Version `0.11.1`.** What each release added is in the
+> **Version `0.12.0`.** What each release added is in the
 > [changelog](https://github.com/Neroland/neroarcade/blob/main/CHANGELOG.md).
 
 Minecraft 1.20.5 on NeoForge requires loader 20.5.21-beta.
